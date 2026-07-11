@@ -1,0 +1,19 @@
+# Godot editor cache and imported resources
+.godot/
+
+# Local and generated builds
+build/
+*.apk
+*.aab
+
+# Signing material must never be committed
+*.keystore
+*.jks
+*.p12
+export_credentials.cfg
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~

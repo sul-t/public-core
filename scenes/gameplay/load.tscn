@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/load.gd" id="1_load"]
+[ext_resource type="Script" path="res://scripts/world/parallax_layer.gd" id="2_plx"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/truck.tscn" id="3_truck"]
+[ext_resource type="Script" path="res://scripts/world/cloud_sky.gd" id="4_sky"]
+
+[node name="Load" type="Node2D"]
+script = ExtResource("1_load")
+
+[node name="SkyCanvas" type="CanvasLayer" parent="."]
+layer = -100
+
+[node name="Sky" type="ColorRect" parent="SkyCanvas"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.5, 0.55, 0.6, 1)
+
+[node name="CloudSky" type="Node2D" parent="."]
+script = ExtResource("4_sky")
+tint = Color(0.78, 0.8, 0.84, 1)
+
+[node name="HillsLayer" type="Node2D" parent="."]
+script = ExtResource("2_plx")
+parallax = 0.4
+tile_width = 1024.0
+
+[node name="Hills" type="Polygon2D" parent="HillsLayer"]
+color = Color(0.3, 0.32, 0.3, 1)
+polygon = PackedVector2Array(0, 700, 0, 80, 160, 10, 360, 90, 560, -10, 760, 90, 950, 20, 1024, 70, 1024, 700)
+
+[node name="RoadLayer" type="Node2D" parent="."]
+script = ExtResource("2_plx")
+parallax = 1.0
+tile_width = 512.0
+
+[node name="Asphalt" type="Polygon2D" parent="RoadLayer"]
+color = Color(0.22, 0.21, 0.2, 1)
+polygon = PackedVector2Array(0, 120, 512, 120, 512, 1200, 0, 1200)
+
+[node name="Curb" type="Polygon2D" parent="RoadLayer"]
+color = Color(0.5, 0.45, 0.3, 1)
+polygon = PackedVector2Array(0, 116, 512, 116, 512, 122, 0, 122)
+
+[node name="Truck" parent="." instance=ExtResource("3_truck")]
+position = Vector2(0, 88)
+
+[node name="HUD" type="CanvasLayer" parent="."]

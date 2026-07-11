@@ -1,0 +1,585 @@
+[gd_scene format=3 uid="uid://b15tsnpgr5sm5"]
+
+[ext_resource type="Script" uid="uid://wj1dr3via4gw" path="res://scripts/ui/garage.gd" id="1_garage"]
+[ext_resource type="Texture2D" uid="uid://dug1g7k0gpkxa" path="res://sprites/garage/background.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://diywhp8yd5ret" path="res://sprites/garage/arrow_button.png" id="2_dlww2"]
+[ext_resource type="Texture2D" uid="uid://dcnx44ya84jtl" path="res://sprites/garage/arrow_button_right.png" id="3_2u54b"]
+[ext_resource type="Texture2D" uid="uid://dfj7yg4wkck3k" path="res://sprites/ui/common/info_button_off.png" id="4_y0yvh"]
+[ext_resource type="Texture2D" uid="uid://dnbe7wvxcrswb" path="res://sprites/ui/common/info_button_on.png" id="5_5mgri"]
+[ext_resource type="Texture2D" uid="uid://cu7rm62fikogn" path="res://sprites/ui/common/next_button.png" id="6_skooy"]
+[ext_resource type="Texture2D" uid="uid://bikqpp1pumaue" path="res://sprites/ui/common/back_button.png" id="7_wwc7m"]
+[ext_resource type="Texture2D" uid="uid://dleuv075wvt1y" path="res://sprites/garage/upgrade_panel.png" id="8_tkyku"]
+[ext_resource type="Texture2D" uid="uid://b67pe6pxggdgh" path="res://sprites/garage/engine_icon.png" id="9_dexym"]
+[ext_resource type="FontFile" uid="uid://c6lec3dsk4p6x" path="res://fonts/ui/quicksand_medium.ttf" id="10_cpxnl"]
+[ext_resource type="Texture2D" uid="uid://cyadwha4uae5f" path="res://sprites/garage/upgrade_bar_off.png" id="11_54tbo"]
+[ext_resource type="Texture2D" uid="uid://cdydkof7kkfic" path="res://sprites/garage/transmission_icon.png" id="12_dtyuc"]
+[ext_resource type="Texture2D" uid="uid://yxf2wejhamj" path="res://sprites/garage/fuel_icon.png" id="13_45ne5"]
+[ext_resource type="Texture2D" uid="uid://bxcbyfsgt2en" path="res://sprites/ui/common/money_panel.png" id="14_o0mcj"]
+[ext_resource type="FontFile" uid="uid://dexhwo0j0wrn3" path="res://fonts/ui/strogo_regular.ttf" id="15_3dsvd"]
+[ext_resource type="Texture2D" uid="uid://cvudbob7mhag7" path="res://sprites/vehicles/dodge/body.png" id="16_y0yvh"]
+[ext_resource type="Texture2D" uid="uid://7fcs5m6tlgma" path="res://sprites/vehicles/dodge/wheel.png" id="17_5mgri"]
+[ext_resource type="Texture2D" uid="uid://cvl8s61dxjsac" path="res://sprites/ui/common/info_panel.png" id="19_tkyku"]
+[ext_resource type="Texture2D" uid="uid://dcoxdpulqgc2x" path="res://sprites/ui/common/no_button.png" id="20_dexym"]
+[ext_resource type="Texture2D" uid="uid://cdpawbsu5ofui" path="res://sprites/ui/common/yes_button.png" id="21_cpxnl"]
+
+[node name="Garage" type="Control" unique_id=2108084851]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_garage")
+
+[node name="GarageBackground" type="TextureRect" parent="." unique_id=362458546]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PreviousTruckButton" type="TextureButton" parent="GarageBackground" unique_id=445629604]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -40.0
+offset_right = 56.0
+offset_bottom = 40.0
+grow_vertical = 2
+texture_normal = ExtResource("2_dlww2")
+texture_pressed = ExtResource("2_dlww2")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="NextTruckButton" type="TextureButton" parent="GarageBackground" unique_id=777518780]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -56.0
+offset_top = -40.0
+offset_bottom = 40.0
+grow_horizontal = 0
+grow_vertical = 2
+texture_normal = ExtResource("3_2u54b")
+texture_pressed = ExtResource("3_2u54b")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="InfoButton" type="TextureButton" parent="GarageBackground" unique_id=405150741]
+layout_mode = 1
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 70.0
+offset_bottom = 70.0
+texture_normal = ExtResource("4_y0yvh")
+texture_pressed = ExtResource("5_5mgri")
+texture_hover = ExtResource("5_5mgri")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="GoButton" type="TextureButton" parent="GarageBackground" unique_id=2122689660]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -73.0
+grow_horizontal = 0
+grow_vertical = 0
+texture_normal = ExtResource("6_skooy")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BackButton" type="TextureButton" parent="GarageBackground" unique_id=585291788]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -73.0
+offset_right = 250.0
+grow_vertical = 0
+texture_normal = ExtResource("7_wwc7m")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="UpgradeList" type="HBoxContainer" parent="GarageBackground" unique_id=2120065206]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -319.5
+offset_top = 100.0
+offset_right = 319.5
+offset_bottom = 215.0
+grow_horizontal = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="EngineUpgradeButton" type="TextureButton" parent="GarageBackground/UpgradeList" unique_id=536919690]
+custom_minimum_size = Vector2(205, 115)
+layout_mode = 2
+texture_normal = ExtResource("8_tkyku")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="EngineUpgradeContent" type="VBoxContainer" parent="GarageBackground/UpgradeList/EngineUpgradeButton" unique_id=668737802]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -95.955
+offset_top = -50.0
+offset_right = 95.955
+offset_bottom = 51.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="EngineIcon" type="TextureRect" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent" unique_id=2130154236]
+custom_minimum_size = Vector2(25, 25)
+layout_mode = 2
+texture = ExtResource("9_dexym")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="EngineTitleLabel" type="Label" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent" unique_id=238642881]
+custom_minimum_size = Vector2(20, 10)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84705883, 0.5921569, 0.1764706, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("10_cpxnl")
+theme_override_font_sizes/font_size = 20
+text = "Двигатель"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EngineUpgradeBars" type="HBoxContainer" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent" unique_id=1154658335]
+layout_mode = 2
+alignment = 1
+
+[node name="EngineBar01" type="TextureRect" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent/EngineUpgradeBars" unique_id=1828437427]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="EngineBar02" type="TextureRect" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent/EngineUpgradeBars" unique_id=126089837]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="EngineBar03" type="TextureRect" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent/EngineUpgradeBars" unique_id=1281477361]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="EngineBar04" type="TextureRect" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent/EngineUpgradeBars" unique_id=1751769606]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="EngineBar05" type="TextureRect" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent/EngineUpgradeBars" unique_id=944842023]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="EngineCostLabel" type="Label" parent="GarageBackground/UpgradeList/EngineUpgradeButton/EngineUpgradeContent" unique_id=339765428]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("10_cpxnl")
+theme_override_font_sizes/font_size = 20
+text = "$ 300"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TransmissionUpgradeButton" type="TextureButton" parent="GarageBackground/UpgradeList" unique_id=2087112228]
+custom_minimum_size = Vector2(205, 115)
+layout_mode = 2
+texture_normal = ExtResource("8_tkyku")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="TransmissionUpgradeContent" type="VBoxContainer" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton" unique_id=1604920431]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -95.955
+offset_top = -50.0
+offset_right = 95.955
+offset_bottom = 51.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="TransmissionIcon" type="TextureRect" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent" unique_id=621282307]
+custom_minimum_size = Vector2(25, 25)
+layout_mode = 2
+texture = ExtResource("12_dtyuc")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TransmissionTitleLabel" type="Label" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent" unique_id=800841350]
+custom_minimum_size = Vector2(20, 10)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84705883, 0.5921569, 0.1764706, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("10_cpxnl")
+theme_override_font_sizes/font_size = 20
+text = "Трансмиссия"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TransmissionUpgradeBars" type="HBoxContainer" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent" unique_id=2060693267]
+layout_mode = 2
+alignment = 1
+
+[node name="TransmissionBar01" type="TextureRect" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent/TransmissionUpgradeBars" unique_id=168738257]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TransmissionBar02" type="TextureRect" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent/TransmissionUpgradeBars" unique_id=813824705]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TransmissionBar03" type="TextureRect" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent/TransmissionUpgradeBars" unique_id=1811625456]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TransmissionBar04" type="TextureRect" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent/TransmissionUpgradeBars" unique_id=765520829]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TransmissionBar05" type="TextureRect" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent/TransmissionUpgradeBars" unique_id=731115445]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TransmissionCostLabel" type="Label" parent="GarageBackground/UpgradeList/TransmissionUpgradeButton/TransmissionUpgradeContent" unique_id=1242570215]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("10_cpxnl")
+theme_override_font_sizes/font_size = 20
+text = "$ 300"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FuelUpgradeButton" type="TextureButton" parent="GarageBackground/UpgradeList" unique_id=1017505468]
+custom_minimum_size = Vector2(205, 115)
+layout_mode = 2
+texture_normal = ExtResource("8_tkyku")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="FuelUpgradeContent" type="VBoxContainer" parent="GarageBackground/UpgradeList/FuelUpgradeButton" unique_id=372991913]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -95.955
+offset_top = -50.0
+offset_right = 95.955
+offset_bottom = 51.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="FuelIcon" type="TextureRect" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent" unique_id=900176275]
+custom_minimum_size = Vector2(25, 25)
+layout_mode = 2
+texture = ExtResource("13_45ne5")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="FuelTitleLabel" type="Label" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent" unique_id=424845103]
+custom_minimum_size = Vector2(20, 10)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84705883, 0.5921569, 0.1764706, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("10_cpxnl")
+theme_override_font_sizes/font_size = 20
+text = "Бак"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FuelUpgradeBars" type="HBoxContainer" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent" unique_id=154602486]
+layout_mode = 2
+alignment = 1
+
+[node name="FuelBar01" type="TextureRect" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent/FuelUpgradeBars" unique_id=1357194527]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="FuelBar02" type="TextureRect" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent/FuelUpgradeBars" unique_id=59482041]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="FuelBar03" type="TextureRect" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent/FuelUpgradeBars" unique_id=2021381265]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="FuelBar04" type="TextureRect" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent/FuelUpgradeBars" unique_id=1741525921]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="FuelBar05" type="TextureRect" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent/FuelUpgradeBars" unique_id=1760805446]
+custom_minimum_size = Vector2(20, 15)
+layout_mode = 2
+texture = ExtResource("11_54tbo")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="FuelCostLabel" type="Label" parent="GarageBackground/UpgradeList/FuelUpgradeButton/FuelUpgradeContent" unique_id=298566495]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("10_cpxnl")
+theme_override_font_sizes/font_size = 20
+text = "$ 300"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MoneyPanel" type="TextureRect" parent="GarageBackground" unique_id=136027428]
+custom_minimum_size = Vector2(105, 36)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -162.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = 65.0
+grow_horizontal = 0
+scale = Vector2(0.9828369, 0.99832135)
+texture = ExtResource("14_o0mcj")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="MoneyLabel" type="Label" parent="GarageBackground/MoneyPanel" unique_id=1326525531]
+custom_minimum_size = Vector2(110, 50)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -115.0
+offset_top = -22.5
+offset_right = -5.0
+offset_bottom = 27.5
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.7058824, 0.7372549, 0.7882353, 1)
+theme_override_fonts/font = ExtResource("15_3dsvd")
+theme_override_font_sizes/font_size = 26
+text = "1990"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DodgePreview" type="TextureRect" parent="GarageBackground" unique_id=1743623435]
+custom_minimum_size = Vector2(400, 120)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -213.711
+offset_top = 28.714996
+offset_right = 213.71167
+offset_bottom = 148.715
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("16_y0yvh")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="DodgeFrontWheel" type="TextureRect" parent="GarageBackground/DodgePreview" unique_id=551941078]
+custom_minimum_size = Vector2(75, 75)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 311.711
+offset_top = -40.0
+offset_right = 387.34125
+offset_bottom = 35.0
+grow_vertical = 0
+texture = ExtResource("17_5mgri")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="DodgeRearWheel" type="TextureRect" parent="GarageBackground/DodgePreview" unique_id=1990507807]
+custom_minimum_size = Vector2(75, 75)
+layout_mode = 1
+offset_left = 34.711
+offset_top = 80.0
+offset_right = 110.341255
+offset_bottom = 155.0
+texture = ExtResource("17_5mgri")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="ModalDimmer" type="ColorRect" parent="GarageBackground" unique_id=1023540217]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="UpgradeConfirmDialog" type="TextureRect" parent="GarageBackground" unique_id=1639741101]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -90.0
+offset_right = 200.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("19_tkyku")
+expand_mode = 5
+
+[node name="UpgradeConfirmLabel" type="Label" parent="GarageBackground/UpgradeConfirmDialog" unique_id=1035907229]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -197.0
+offset_top = 4.492981
+offset_right = 196.0
+offset_bottom = 101.49298
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("10_cpxnl")
+theme_override_font_sizes/font_size = 24
+text = "Стоимость улучшения: 300$
+Вы уверены?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CancelUpgradeButton" type="TextureButton" parent="GarageBackground/UpgradeConfirmDialog" unique_id=691703598]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -72.98596
+offset_right = 190.0
+offset_bottom = -7.985962
+grow_vertical = 0
+texture_normal = ExtResource("20_dexym")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ConfirmUpgradeButton" type="TextureButton" parent="GarageBackground/UpgradeConfirmDialog" unique_id=980865999]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -72.98596
+offset_right = -10.0
+offset_bottom = -7.985962
+grow_horizontal = 0
+grow_vertical = 0
+texture_normal = ExtResource("21_cpxnl")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="VehicleInfoDialog" type="TextureRect" parent="GarageBackground" unique_id=990634085]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 100.0
+offset_right = 200.0
+offset_bottom = 278.081
+grow_horizontal = 2
+texture = ExtResource("19_tkyku")
+expand_mode = 5
+
+[node name="VehicleInfoLabel" type="Label" parent="GarageBackground/VehicleInfoDialog" unique_id=1631405240]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -184.0
+offset_top = -71.49298
+offset_right = 181.0
+offset_bottom = 70.50702
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("10_cpxnl")
+theme_override_font_sizes/font_size = 20
+text = "Масса: 5 т
+Двигатель: тяга 980 · до 76 км/ч
+Бак: 95 л
+Грузоподъёмность: 8 ящ."
+vertical_alignment = 1

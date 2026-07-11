@@ -1,0 +1,182 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/trailer_select.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dug1g7k0gpkxa" path="res://sprites/garage/background.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://dfj7yg4wkck3k" path="res://sprites/ui/common/info_button_off.png" id="3_info_off"]
+[ext_resource type="Texture2D" uid="uid://dnbe7wvxcrswb" path="res://sprites/ui/common/info_button_on.png" id="4_info_on"]
+[ext_resource type="Texture2D" path="res://sprites/ui/common/next_button.png" id="5_go"]
+[ext_resource type="Texture2D" uid="uid://bikqpp1pumaue" path="res://sprites/ui/common/back_button.png" id="6_back"]
+[ext_resource type="Texture2D" uid="uid://bxcbyfsgt2en" path="res://sprites/ui/common/money_panel.png" id="7_money"]
+[ext_resource type="FontFile" uid="uid://dexhwo0j0wrn3" path="res://fonts/ui/strogo_regular.ttf" id="8_font"]
+[ext_resource type="Texture2D" uid="uid://cvl8s61dxjsac" path="res://sprites/ui/common/info_panel.png" id="9_info_panel"]
+[ext_resource type="Texture2D" uid="uid://dcoxdpulqgc2x" path="res://sprites/ui/common/no_button.png" id="10_close"]
+
+[node name="TrailerSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="GarageBackground" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="InfoButton" type="TextureButton" parent="GarageBackground"]
+layout_mode = 1
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 70.0
+offset_bottom = 70.0
+texture_normal = ExtResource("3_info_off")
+texture_pressed = ExtResource("4_info_on")
+texture_hover = ExtResource("4_info_on")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="GoButton" type="TextureButton" parent="GarageBackground"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -73.0
+grow_horizontal = 0
+grow_vertical = 0
+texture_normal = ExtResource("5_go")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BackButton" type="TextureButton" parent="GarageBackground"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -73.0
+offset_right = 250.0
+grow_vertical = 0
+texture_normal = ExtResource("6_back")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="MoneyPanel" type="TextureRect" parent="GarageBackground"]
+custom_minimum_size = Vector2(105, 36)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -162.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = 65.0
+grow_horizontal = 0
+scale = Vector2(0.9828369, 0.99832135)
+mouse_filter = 2
+texture = ExtResource("7_money")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="MoneyLabel" type="Label" parent="GarageBackground/MoneyPanel"]
+custom_minimum_size = Vector2(110, 50)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -115.0
+offset_top = -22.5
+offset_right = -5.0
+offset_bottom = 27.5
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7058824, 0.7372549, 0.7882353, 1)
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 26
+text = "1990"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VehiclePreview" type="Node2D" parent="GarageBackground"]
+position = Vector2(703, 428)
+scale = Vector2(1.7, 1.7)
+
+[node name="InfoDimmer" type="ColorRect" parent="GarageBackground"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0, 0, 0, 0.5)
+
+[node name="TrailerInfoPanel" type="TextureRect" parent="GarageBackground"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -95.0
+offset_right = 200.0
+offset_bottom = 95.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("9_info_panel")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TrailerInfoLabel" type="Label" parent="GarageBackground/TrailerInfoPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = 20.0
+offset_right = -25.0
+offset_bottom = -70.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 22
+text = "Бортовой прицеп Dodge"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseInfoButton" type="TextureButton" parent="GarageBackground/TrailerInfoPanel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -68.0
+offset_right = 90.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+texture_normal = ExtResource("10_close")
+ignore_texture_size = true
+stretch_mode = 5

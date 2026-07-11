@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/truck.gd" id="1_truck"]
+
+[node name="Truck" type="RigidBody2D"]
+mass = 4.0
+center_of_mass_mode = 1
+continuous_cd = 1
+contact_monitor = true
+max_contacts_reported = 8
+can_sleep = false
+gravity_scale = 1.6
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_truck")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+top_level = true
+offset = Vector2(200, -80)

@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://c8kvkx0b2juqr"]
+
+[ext_resource type="Script" uid="uid://dx05ir523qk1e" path="res://scripts/gameplay/map.gd" id="1_map"]
+[ext_resource type="Texture2D" uid="uid://blpbr4hndu6n5" path="res://sprites/map/background.png" id="2_background"]
+[ext_resource type="Texture2D" uid="uid://duhf8l0er4wpm" path="res://sprites/map/node_button.png" id="3_node_button"]
+[ext_resource type="Texture2D" uid="uid://bikqpp1pumaue" path="res://sprites/ui/common/back_button.png" id="6_mlpex"]
+
+[node name="Map" type="Control" unique_id=898371267]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_map")
+
+[node name="MapContent" type="Control" parent="." unique_id=1659077036]
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="MapBackground" type="TextureRect" parent="MapContent" unique_id=844816357]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+
+[node name="CityNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=953381771]
+layout_mode = 0
+offset_left = 517.0
+offset_top = 297.0
+offset_right = 607.0
+offset_bottom = 387.0
+pivot_offset = Vector2(45, 45)
+texture_normal = ExtResource("3_node_button")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="FuelStationNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=312119508]
+layout_mode = 0
+offset_left = 814.0
+offset_top = 466.0
+offset_right = 884.0
+offset_bottom = 536.0
+pivot_offset = Vector2(35, 35)
+texture_normal = ExtResource("3_node_button")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="IronMineNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=1871543723]
+layout_mode = 0
+offset_left = 816.0
+offset_top = 151.0
+offset_right = 886.0
+offset_bottom = 221.0
+pivot_offset = Vector2(35, 35)
+texture_normal = ExtResource("3_node_button")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="CoalMineNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=1693037022]
+layout_mode = 0
+offset_left = 266.0
+offset_top = 465.0
+offset_right = 336.0
+offset_bottom = 535.0
+pivot_offset = Vector2(35, 35)
+texture_normal = ExtResource("3_node_button")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="FurnaceNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=1024820894]
+layout_mode = 0
+offset_left = 266.0
+offset_top = 151.0
+offset_right = 336.0
+offset_bottom = 221.0
+pivot_offset = Vector2(35, 35)
+texture_normal = ExtResource("3_node_button")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BackButton" type="TextureButton" parent="." unique_id=1099130867]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -73.0
+offset_right = 250.0
+grow_vertical = 0
+texture_normal = ExtResource("6_mlpex")
+ignore_texture_size = true
+stretch_mode = 5
