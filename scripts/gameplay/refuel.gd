@@ -28,6 +28,7 @@ var _return_info: Label = null
 var _controls: DriveControls = null
 var _trailer: Trailer = null
 var _refuel_held := false
+var _refuel_keyboard_active := false
 
 var _left_start := false
 var _filling := false
@@ -61,6 +62,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_refuel_held = false
+	_refuel_keyboard_active = false
 	Sfx.pump(false)
 	Sfx.bind_truck(null)
 
@@ -139,13 +141,17 @@ func _build_hud() -> void:
 	# Подсказка сверху.
 	var hint := Label.new()
 	hint.text = "Подъедь к колонке и заправься, затем вернись к домику «Выезд»"
-	hint.position = Vector2(20, 16)
+	hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	hint.offset_left = 20.0
+	hint.offset_top = 16.0
+	hint.offset_right = -20.0
+	hint.offset_bottom = 70.0
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 20)
 	hint.add_theme_color_override("font_color", Color(1, 1, 1))
 	hint.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	hint.add_theme_constant_override("outline_size", 5)
 	hud.add_child(hint)
-	SafeArea.track(hint, SafeArea.LEFT | SafeArea.TOP, 8.0)
 
 	# Полоса топлива.
 	var bg := ColorRect.new()
@@ -153,13 +159,11 @@ func _build_hud() -> void:
 	bg.size = Vector2(240, 24)
 	bg.color = Color(0, 0, 0, 0.55)
 	hud.add_child(bg)
-	SafeArea.track(bg, SafeArea.LEFT | SafeArea.TOP, 8.0)
 	_fuel_fill = ColorRect.new()
 	_fuel_fill.position = Vector2(22, 54)
 	_fuel_fill.size = Vector2(236, 20)
 	_fuel_fill.color = Color(0.4, 0.8, 0.4)
 	hud.add_child(_fuel_fill)
-	SafeArea.track(_fuel_fill, SafeArea.LEFT | SafeArea.TOP, 8.0)
 	_fuel_label = Label.new()
 	_fuel_label.position = Vector2(26, 51)
 	_fuel_label.add_theme_font_size_override("font_size", 16)
@@ -167,7 +171,6 @@ func _build_hud() -> void:
 	_fuel_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	_fuel_label.add_theme_constant_override("outline_size", 4)
 	hud.add_child(_fuel_label)
-	SafeArea.track(_fuel_label, SafeArea.LEFT | SafeArea.TOP, 8.0)
 
 	# Баланс денег + цена топлива.
 	_money_label = Label.new()
@@ -177,16 +180,20 @@ func _build_hud() -> void:
 	_money_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	_money_label.add_theme_constant_override("outline_size", 5)
 	hud.add_child(_money_label)
-	SafeArea.track(_money_label, SafeArea.LEFT | SafeArea.TOP, 8.0)
 
 	# Кнопка заправки (видна у колонки на остановке). Заправляет, ПОКА удерживается.
 	_refuel_btn = Button.new()
 	_refuel_btn.text = "Заправить (держи)"
 	_refuel_btn.add_theme_font_size_override("font_size", 24)
-	var vp := get_viewport().get_visible_rect().size
 	_refuel_btn.size = Vector2(260, 56)
 	# Выше центра — чтобы не лечь на педали (низ) и селектор передач (лево).
-	_refuel_btn.position = Vector2((vp.x - 260) * 0.5, vp.y * 0.4)
+	_refuel_btn.set_anchors_preset(Control.PRESET_CENTER)
+	_refuel_btn.anchor_top = 0.4
+	_refuel_btn.anchor_bottom = 0.4
+	_refuel_btn.offset_left = -130.0
+	_refuel_btn.offset_top = -28.0
+	_refuel_btn.offset_right = 130.0
+	_refuel_btn.offset_bottom = 28.0
 	_refuel_btn.visible = false
 	_refuel_btn.button_down.connect(func() -> void: _refuel_held = true)
 	_refuel_btn.button_up.connect(func() -> void: _refuel_held = false)
@@ -194,8 +201,13 @@ func _build_hud() -> void:
 
 	# Статус заправки.
 	_status = Label.new()
-	_status.position = Vector2(vp.x * 0.5 - 120, vp.y * 0.4 - 44)
-	_status.size = Vector2(240, 30)
+	_status.set_anchors_preset(Control.PRESET_CENTER)
+	_status.anchor_top = 0.4
+	_status.anchor_bottom = 0.4
+	_status.offset_left = -120.0
+	_status.offset_top = -72.0
+	_status.offset_right = 120.0
+	_status.offset_bottom = -42.0
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.add_theme_font_size_override("font_size", 22)
 	_status.add_theme_color_override("font_color", Color(1, 1, 1))
@@ -214,8 +226,11 @@ func _build_hud() -> void:
 	dim.color = Color(0, 0, 0, 0.5)
 	_return_panel.add_child(dim)
 	var box := Panel.new()
-	box.position = Vector2(vp.x * 0.5 - 220, vp.y * 0.5 - 90)
-	box.size = Vector2(440, 180)
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.offset_left = -220.0
+	box.offset_top = -90.0
+	box.offset_right = 220.0
+	box.offset_bottom = 90.0
 	_return_panel.add_child(box)
 	_return_info = Label.new()
 	_return_info.position = Vector2(20, 28)
@@ -228,12 +243,27 @@ func _build_hud() -> void:
 	ret.add_theme_font_size_override("font_size", 22)
 	ret.position = Vector2(70, 100)
 	ret.size = Vector2(300, 52)
-	ret.pressed.connect(func() -> void:
-		Sfx.pump(false)
-		Sfx.bind_truck(null)
-		GameState.save_game()  # автосейв: топливо долито, деньги списаны
-		get_tree().change_scene_to_file("res://scenes/gameplay/map.tscn"))
+	ret.pressed.connect(_return_to_map)
 	box.add_child(ret)
+
+func _return_to_map() -> void:
+	Sfx.pump(false)
+	Sfx.bind_truck(null)
+	GameState.save_game()  # автосейв: топливо долито, деньги списаны
+	get_tree().change_scene_to_file("res://scenes/gameplay/map.tscn")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and (event as InputEventKey).echo:
+		return
+	if event.is_action_pressed("context_action"):
+		if _refuel_keyboard_active or _refuel_btn.visible:
+			_refuel_keyboard_active = not _refuel_keyboard_active
+			Sfx.play("click")
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("toggle_map") or event.is_action_pressed("back_close"):
+		Sfx.play("click")
+		_return_to_map()
+		get_viewport().set_input_as_handled()
 
 func _process(_delta: float) -> void:
 	_update_fuel_bar()
@@ -255,8 +285,9 @@ func _physics_process(delta: float) -> void:
 	_refuel_btn.visible = can_fill
 	if not can_fill:
 		_refuel_held = false
-	# Налив идёт, ПОКА кнопка реально удерживается (button_down/button_up для touch и мыши).
-	_filling = can_fill and _refuel_held
+		_refuel_keyboard_active = false
+	# Экранную кнопку удерживают, клавиша F переключает заправку первым/повторным нажатием.
+	_filling = can_fill and (_refuel_held or _refuel_keyboard_active)
 	if _filling:
 		# Сколько хотим долить за кадр, ограничено вместимостью бака И деньгами игрока.
 		var add := minf(cap / FILL_TIME * delta, cap - GameState.fuel)

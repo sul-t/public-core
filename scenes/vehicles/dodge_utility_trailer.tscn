@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://bgh34r8e7y58l"]
+
+[ext_resource type="Script" uid="uid://674orjrxlrit" path="res://scripts/vehicles/trailer.gd" id="1_trailer"]
+[ext_resource type="Texture2D" uid="uid://cfp0qir8vson2" path="res://sprites/vehicles/dodge/trailer_body.png" id="2_body"]
+[ext_resource type="Texture2D" uid="uid://7fcs5m6tlgma" path="res://sprites/vehicles/dodge/wheel.png" id="3_wheel"]
+
+[node name="DodgeUtilityTrailer" type="RigidBody2D" unique_id=1840861962]
+collision_layer = 2
+collision_mask = 5
+mass = 3.0
+gravity_scale = 1.6
+center_of_mass_mode = 1
+can_sleep = false
+continuous_cd = 1
+contact_monitor = true
+max_contacts_reported = 8
+script = ExtResource("1_trailer")
+wheel_paths = Array[NodePath]([NodePath("RearWheel"), NodePath("FrontWheel")])
+
+[node name="Body" type="Sprite2D" parent="." unique_id=1115001191]
+position = Vector2(-182, -8)
+scale = Vector2(0.11, 0.11)
+texture = ExtResource("2_body")
+flip_h = true
+
+[node name="RearWheel" type="Node2D" parent="." unique_id=481736612]
+position = Vector2(-221, 4.4)
+metadata/suspension_upper_y = 1.2
+metadata/suspension_lower_y = 9.2
+
+[node name="Sprite" type="Sprite2D" parent="RearWheel" unique_id=178774079]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_wheel")
+
+[node name="FrontWheel" type="Node2D" parent="." unique_id=1837717178]
+position = Vector2(-188, 4.4)
+metadata/suspension_upper_y = 1.2
+metadata/suspension_lower_y = 9.2
+
+[node name="Sprite" type="Sprite2D" parent="FrontWheel" unique_id=263260781]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_wheel")
+
+[node name="HitchFrameCollision" type="CollisionPolygon2D" parent="." unique_id=1108473931]
+polygon = PackedVector2Array(-249, 3, -251, 1, -254, 1, -260, -5, -260, -37, -257, -37, -257, -6, -239, -6, -231, -16, -180, -16, -172, -6, -150, -6, -141, -34, -141, -37, -140, -37, -140, -34, -149, -6, -148, -2, -148, 2)

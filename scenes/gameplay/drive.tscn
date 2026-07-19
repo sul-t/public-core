@@ -1,9 +1,13 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/drive.gd" id="1_drive"]
 [ext_resource type="Script" path="res://scripts/world/parallax_layer.gd" id="2_plx"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/truck.tscn" id="3_truck"]
 [ext_resource type="Script" path="res://scripts/world/cloud_sky.gd" id="4_sky"]
+[ext_resource type="Texture2D" path="res://sign.png" id="5_route_sign"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_route_trigger"]
+size = Vector2(56, 165)
 
 [node name="Drive" type="Node2D"]
 script = ExtResource("1_drive")
@@ -45,15 +49,15 @@ polygon = PackedVector2Array(0, 120, 512, 120, 512, 1200, 0, 1200)
 color = Color(0.85, 0.7, 0.2, 1)
 polygon = PackedVector2Array(0, 116, 512, 116, 512, 122, 0, 122)
 
-[node name="Dash1" type="Polygon2D" parent="RoadLayer"]
+[node name="LaneMarkingLeft" type="Polygon2D" parent="RoadLayer"]
 color = Color(0.9, 0.9, 0.9, 1)
 polygon = PackedVector2Array(40, 250, 150, 250, 150, 262, 40, 262)
 
-[node name="Dash2" type="Polygon2D" parent="RoadLayer"]
+[node name="LaneMarkingCenter" type="Polygon2D" parent="RoadLayer"]
 color = Color(0.9, 0.9, 0.9, 1)
 polygon = PackedVector2Array(210, 250, 320, 250, 320, 262, 210, 262)
 
-[node name="Dash3" type="Polygon2D" parent="RoadLayer"]
+[node name="LaneMarkingRight" type="Polygon2D" parent="RoadLayer"]
 color = Color(0.9, 0.9, 0.9, 1)
 polygon = PackedVector2Array(380, 250, 490, 250, 490, 262, 380, 262)
 
@@ -65,93 +69,38 @@ polygon = PackedVector2Array(470, 60, 478, 60, 478, 116, 470, 116)
 color = Color(0.85, 0.85, 0.88, 1)
 polygon = PackedVector2Array(458, 58, 490, 58, 490, 76, 458, 76)
 
-[node name="Garage" type="Node2D" parent="."]
+[node name="RouteSigns" type="Node2D" parent="."]
 
-[node name="GarageBody" type="Polygon2D" parent="Garage"]
-color = Color(0.6, 0.5, 0.42, 1)
-polygon = PackedVector2Array(-260, 120, -60, 120, -60, -30, -260, -30)
+[node name="StartTrigger" type="Area2D" parent="RouteSigns"]
+collision_layer = 0
+collision_mask = 2
 
-[node name="GarageRoof" type="Polygon2D" parent="Garage"]
-color = Color(0.45, 0.36, 0.3, 1)
-polygon = PackedVector2Array(-275, -30, -45, -30, -160, -85)
+[node name="Sign" type="Sprite2D" parent="RouteSigns/StartTrigger"]
+position = Vector2(0, -82.5)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("5_route_sign")
 
-[node name="GarageDoor" type="Polygon2D" parent="Garage"]
-color = Color(0.2, 0.2, 0.23, 1)
-polygon = PackedVector2Array(-205, 120, -105, 120, -105, 10, -205, 10)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RouteSigns/StartTrigger"]
+position = Vector2(0, -82.5)
+shape = SubResource("RectangleShape2D_route_trigger")
 
-[node name="Destination" type="Node2D" parent="."]
+[node name="EndTrigger" type="Area2D" parent="RouteSigns"]
+collision_layer = 0
+collision_mask = 2
 
-[node name="DestBody" type="Polygon2D" parent="Destination"]
-color = Color(0.55, 0.56, 0.62, 1)
-polygon = PackedVector2Array(90, 120, 290, 120, 290, -30, 90, -30)
+[node name="Sign" type="Sprite2D" parent="RouteSigns/EndTrigger"]
+position = Vector2(0, -82.5)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("5_route_sign")
 
-[node name="DestRoof" type="Polygon2D" parent="Destination"]
-color = Color(0.4, 0.41, 0.46, 1)
-polygon = PackedVector2Array(75, -30, 305, -30, 190, -80)
-
-[node name="DestDoor" type="Polygon2D" parent="Destination"]
-color = Color(0.2, 0.2, 0.23, 1)
-polygon = PackedVector2Array(160, 120, 220, 120, 220, 30, 160, 30)
-
-[node name="Sign" type="Label" parent="Destination"]
-offset_left = 70.0
-offset_top = -130.0
-offset_right = 330.0
-offset_bottom = -94.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 26
-text = "Точка"
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RouteSigns/EndTrigger"]
+position = Vector2(0, -82.5)
+shape = SubResource("RectangleShape2D_route_trigger")
 
 [node name="Truck" parent="." instance=ExtResource("3_truck")]
-position = Vector2(0, 88)
+position = Vector2(320, 88)
 
 [node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="ArrivalPanel" type="Control" parent="HUD"]
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Dim" type="ColorRect" parent="HUD/ArrivalPanel"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.5)
-
-[node name="Box" type="Panel" parent="HUD/ArrivalPanel"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -110.0
-offset_right = 240.0
-offset_bottom = 110.0
-
-[node name="Title" type="Label" parent="HUD/ArrivalPanel/Box"]
-anchor_right = 1.0
-offset_left = 12.0
-offset_top = 34.0
-offset_right = -12.0
-offset_bottom = 110.0
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 30
-text = "Прибыли"
-
-[node name="BackButton" type="Button" parent="HUD/ArrivalPanel/Box"]
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -110.0
-offset_top = -84.0
-offset_right = 110.0
-offset_bottom = -34.0
-theme_override_font_sizes/font_size = 22
-text = "На карту"
 
 [node name="MenuPanel" type="Control" parent="HUD"]
 process_mode = 3
@@ -208,4 +157,70 @@ offset_top = 44.0
 offset_right = 150.0
 offset_bottom = 92.0
 theme_override_font_sizes/font_size = 22
+text = "Выйти в гараж"
+
+[node name="EmergencyFuelPanel" type="Control" parent="HUD"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="HUD/EmergencyFuelPanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 1
+color = Color(0, 0, 0, 0.65)
+
+[node name="Box" type="Panel" parent="HUD/EmergencyFuelPanel"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -155.0
+offset_right = 260.0
+offset_bottom = 155.0
+
+[node name="Title" type="Label" parent="HUD/EmergencyFuelPanel/Box"]
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = 58.0
+theme_override_font_sizes/font_size = 28
+text = "Топливо закончилось"
+horizontal_alignment = 1
+
+[node name="Info" type="Label" parent="HUD/EmergencyFuelPanel/Box"]
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 68.0
+offset_right = -24.0
+offset_bottom = 168.0
+theme_override_font_sizes/font_size = 20
+text = "Аварийная дозаправка"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="RefuelButton" type="Button" parent="HUD/EmergencyFuelPanel/Box"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 184.0
+offset_right = 220.0
+offset_bottom = 234.0
+theme_override_font_sizes/font_size = 20
+text = "Заправиться"
+
+[node name="GarageButton" type="Button" parent="HUD/EmergencyFuelPanel/Box"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 246.0
+offset_right = 220.0
+offset_bottom = 294.0
+theme_override_font_sizes/font_size = 20
 text = "Выйти в гараж"

@@ -9,6 +9,9 @@ extends Node
 ## млении; кнопки → Sfx.play("click").
 
 const SFX_BUS := "SFX"
+const SETTINGS_PATH := "user://audio.cfg"
+const SETTINGS_SECTION := "audio"
+const VOLUME_KEY := "sfx_volume"
 const POOL := 6  # сколько коротких звуков может звучать одновременно
 const SILENT_DB := -48.0
 const SOUND_FILES := {
@@ -39,16 +42,19 @@ var _next_pool: int = 0
 var _pump_requested := false
 var _created_bus := false
 var _enabled := true
+var _volume := 1.0
 ## Грузовик, чьи обороты/юз озвучиваем (Truck) либо null. Проверяем валидность — сцена с ним
 ## может быть освобождена раньше, чем кто-то позовёт bind_truck(null).
 var _truck: Node = null
 
 func _ready() -> void:
+	_load_settings()
 	_enabled = DisplayServer.get_name() != "headless"
 	if not _enabled:
 		set_process(false)
 		return
 	_ensure_bus()
+	_apply_volume()
 	_engine = _make_loop("engine", SILENT_DB)
 	_skid = _make_loop("skid", SILENT_DB)
 	_pump = _make_loop("pump", SILENT_DB)
@@ -180,13 +186,38 @@ func _update_pump(dt: float) -> void:
 	if not _pump_requested and _pump.playing and _pump.volume_db < -42.0:
 		_stop_loop(_pump)
 
-## Громкость шины SFX (0..1) и мьют.
-func set_volume(v: float) -> void:
+## Громкость шины SFX (0..1). persist=false используется во время перетаскивания ползунка,
+## чтобы не записывать конфиг на каждое движение указателя.
+func set_volume(v: float, persist := true) -> void:
+	_volume = clampf(v, 0.0, 1.0)
+	_apply_volume()
+	if persist:
+		_save_settings()
+
+func get_volume() -> float:
+	return _volume
+
+func _apply_volume() -> void:
 	if not _enabled:
 		return
 	var idx := AudioServer.get_bus_index(SFX_BUS)
 	if idx != -1:
-		AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(v, 0.0001, 1.0)))
+		var muted := _volume <= 0.001
+		AudioServer.set_bus_mute(idx, muted)
+		if not muted:
+			AudioServer.set_bus_volume_db(idx, linear_to_db(_volume))
+
+func _load_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) == OK:
+		_volume = clampf(float(config.get_value(SETTINGS_SECTION, VOLUME_KEY, 1.0)), 0.0, 1.0)
+
+func _save_settings() -> void:
+	var config := ConfigFile.new()
+	config.set_value(SETTINGS_SECTION, VOLUME_KEY, _volume)
+	var err := config.save(SETTINGS_PATH)
+	if err != OK:
+		push_warning("Не удалось сохранить громкость: ошибка %d" % err)
 
 func toggle_mute() -> void:
 	if not _enabled:

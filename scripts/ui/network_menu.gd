@@ -1,9 +1,9 @@
 extends Control
 ## Экран «Сетевая игра» на PNG-макете из network_menu.tscn.
 ## Состояния:
-##   • create  — видны CreateMenu и ConnectButton;
-##   • connect — видны CreateButton и ConnectMenu;
-##   • lobby   — виден LobbyMenu со списком имён игроков.
+##   • create  — видны CreatePanel и JoinTabButton;
+##   • join    — видны CreateTabButton и JoinPanel;
+##   • lobby   — виден LobbyPanel со списком имён игроков.
 
 const TEXT_COLOR := Color(0.8784314, 0.6117647, 0.1764706)
 const STATUS_COLOR := Color(1.0, 0.86, 0.38)
@@ -12,19 +12,19 @@ const BRIGHT := Color(1.1, 1.1, 1.1)
 const KEYBOARD_FIELD_MARGIN := 18.0
 
 var _create_tab: TextureButton = null
-var _connect_tab: TextureButton = null
+var _join_tab: TextureButton = null
 var _create_tab_hit_area: Control = null
-var _connect_tab_hit_area: Control = null
-var _create_menu: Control = null
-var _connect_menu: Control = null
-var _lobby_menu: Control = null
-var _back_menu: TextureButton = null
-var _create_button: TextureButton = null
-var _connect_button: TextureButton = null
+var _join_tab_hit_area: Control = null
+var _create_panel: Control = null
+var _join_panel: Control = null
+var _lobby_panel: Control = null
+var _back_button: TextureButton = null
+var _create_lobby_button: TextureButton = null
+var _join_button: TextureButton = null
 var _create_password_eye: TextureButton = null
 var _join_password_eye: TextureButton = null
 var _garage_button: TextureButton = null
-var _addr_info: Label = null
+var _server_address_label: Label = null
 var _status: Label = null
 var _password_warning: Label = null
 var _players_template: Label = null
@@ -57,7 +57,6 @@ func _ready() -> void:
 	_build_inputs()
 	_build_player_list()
 	_build_status()
-	_configure_safe_area()
 	_wire_buttons()
 
 	Net.lobby_changed.connect(_refresh_lobby)
@@ -71,48 +70,43 @@ func _ready() -> void:
 	else:
 		_show_create()
 
-func _configure_safe_area() -> void:
-	SafeArea.track(_back_menu, SafeArea.LEFT | SafeArea.BOTTOM, 8.0)
-	SafeArea.track(_password_warning, SafeArea.BOTTOM, 8.0)
-	SafeArea.track(_status, SafeArea.BOTTOM, 8.0)
-
 func _bind_nodes() -> void:
-	_create_tab = get_node_or_null("Background/CreateButton") as TextureButton
-	_connect_tab = get_node_or_null("Background/ConnectButton") as TextureButton
-	_create_tab_hit_area = get_node_or_null("Background/CreateButtonHitArea") as Control
-	_connect_tab_hit_area = get_node_or_null("Background/ConnectButtonHitArea") as Control
-	_create_menu = get_node_or_null("Background/CreateMenu") as Control
-	_connect_menu = get_node_or_null("Background/ConnectMenu") as Control
-	_lobby_menu = get_node_or_null("Background/LobbyMenu") as Control
-	_back_menu = get_node_or_null("Background/BackMenu") as TextureButton
-	_create_button = get_node_or_null("Background/CreateMenu/Create") as TextureButton
-	_connect_button = get_node_or_null("Background/ConnectMenu/Connect") as TextureButton
-	_create_password_eye = get_node_or_null("Background/CreateMenu/CreatePasswordEyeButton") as TextureButton
-	_join_password_eye = get_node_or_null("Background/ConnectMenu/ConnectPasswordEyeButton") as TextureButton
-	_garage_button = get_node_or_null("Background/LobbyMenu/Garage") as TextureButton
-	_addr_info = get_node_or_null("Background/LobbyMenu/Adress") as Label
-	_password_warning = get_node_or_null("Background/WarningPassword") as Label
-	_players_template = get_node_or_null("Background/LobbyMenu/Players") as Label
-	_scroll_track = get_node_or_null("Background/LobbyMenu/TextureRect") as Control
-	_scroll_thumb = get_node_or_null("Background/LobbyMenu/TextureRect/ScrollBar2") as TextureButton
-	_scroll_start_marker = get_node_or_null("Background/LobbyMenu/TextureRect/ScrollStartMarker") as Control
-	_scroll_end_marker = get_node_or_null("Background/LobbyMenu/TextureRect/ScrollEndMarker") as Control
+	_create_tab = get_node_or_null("Background/CreateTabButton") as TextureButton
+	_join_tab = get_node_or_null("Background/JoinTabButton") as TextureButton
+	_create_tab_hit_area = get_node_or_null("Background/CreateTabHitArea") as Control
+	_join_tab_hit_area = get_node_or_null("Background/JoinTabHitArea") as Control
+	_create_panel = get_node_or_null("Background/CreatePanel") as Control
+	_join_panel = get_node_or_null("Background/JoinPanel") as Control
+	_lobby_panel = get_node_or_null("Background/LobbyPanel") as Control
+	_back_button = get_node_or_null("Background/BackButton") as TextureButton
+	_create_lobby_button = get_node_or_null("Background/CreatePanel/CreateLobbyButton") as TextureButton
+	_join_button = get_node_or_null("Background/JoinPanel/JoinButton") as TextureButton
+	_create_password_eye = get_node_or_null("Background/CreatePanel/CreatePasswordVisibilityButton") as TextureButton
+	_join_password_eye = get_node_or_null("Background/JoinPanel/JoinPasswordVisibilityButton") as TextureButton
+	_garage_button = get_node_or_null("Background/LobbyPanel/GarageButton") as TextureButton
+	_server_address_label = get_node_or_null("Background/LobbyPanel/ServerAddressLabel") as Label
+	_password_warning = get_node_or_null("Background/PasswordWarningLabel") as Label
+	_players_template = get_node_or_null("Background/LobbyPanel/PlayersTemplateLabel") as Label
+	_scroll_track = get_node_or_null("Background/LobbyPanel/PlayerScrollTrack") as Control
+	_scroll_thumb = get_node_or_null("Background/LobbyPanel/PlayerScrollTrack/PlayerScrollThumb") as TextureButton
+	_scroll_start_marker = get_node_or_null("Background/LobbyPanel/PlayerScrollTrack/ScrollStartMarker") as Control
+	_scroll_end_marker = get_node_or_null("Background/LobbyPanel/PlayerScrollTrack/ScrollEndMarker") as Control
 	_set_password_warning("")
-	_ignore_panel_mouse(_create_menu)
-	_ignore_panel_mouse(_connect_menu)
-	_ignore_panel_mouse(_lobby_menu)
+	_ignore_panel_mouse(_create_panel)
+	_ignore_panel_mouse(_join_panel)
+	_ignore_panel_mouse(_lobby_panel)
 	_setup_tab_hit_area(_create_tab)
-	_setup_tab_hit_area(_connect_tab)
+	_setup_tab_hit_area(_join_tab)
 	_setup_tab_hit_area(_create_tab_hit_area)
-	_setup_tab_hit_area(_connect_tab_hit_area)
+	_setup_tab_hit_area(_join_tab_hit_area)
 
 func _build_inputs() -> void:
-	_create_name_edit = _line_edit_from_label("Background/CreateMenu/Name", Net.default_name())
-	_create_port_edit = _line_edit_from_label("Background/CreateMenu/Port", str(Net.DEFAULT_PORT))
-	_create_password_edit = _line_edit_from_label("Background/CreateMenu/Password", "", true)
-	_join_name_edit = _line_edit_from_label("Background/ConnectMenu/Name", Net.default_name())
-	_join_addr_edit = _line_edit_from_label("Background/ConnectMenu/Port", Net.suggested_host_endpoint())
-	_join_password_edit = _line_edit_from_label("Background/ConnectMenu/Password", "", true)
+	_create_name_edit = _line_edit_from_label("Background/CreatePanel/PlayerNameTemplate", Net.default_name())
+	_create_port_edit = _line_edit_from_label("Background/CreatePanel/PortTemplate", str(Net.DEFAULT_PORT))
+	_create_password_edit = _line_edit_from_label("Background/CreatePanel/PasswordTemplate", "", true)
+	_join_name_edit = _line_edit_from_label("Background/JoinPanel/PlayerNameTemplate", Net.default_name())
+	_join_addr_edit = _line_edit_from_label("Background/JoinPanel/ServerAddressTemplate", Net.suggested_host_endpoint())
+	_join_password_edit = _line_edit_from_label("Background/JoinPanel/PasswordTemplate", "", true)
 	_create_name_edit.max_length = Net.MAX_PLAYER_NAME_LENGTH
 	_join_name_edit.max_length = Net.MAX_PLAYER_NAME_LENGTH
 	_create_port_edit.max_length = 5
@@ -124,12 +118,12 @@ func _build_inputs() -> void:
 	_wire_password_eye(_join_password_eye, _join_password_edit)
 	_wire_password_warning_clear(_create_password_edit)
 	_wire_password_warning_clear(_join_password_edit)
-	_wire_keyboard_avoidance(_create_name_edit, _create_menu)
-	_wire_keyboard_avoidance(_create_port_edit, _create_menu)
-	_wire_keyboard_avoidance(_create_password_edit, _create_menu)
-	_wire_keyboard_avoidance(_join_name_edit, _connect_menu)
-	_wire_keyboard_avoidance(_join_addr_edit, _connect_menu)
-	_wire_keyboard_avoidance(_join_password_edit, _connect_menu)
+	_wire_keyboard_avoidance(_create_name_edit, _create_panel)
+	_wire_keyboard_avoidance(_create_port_edit, _create_panel)
+	_wire_keyboard_avoidance(_create_password_edit, _create_panel)
+	_wire_keyboard_avoidance(_join_name_edit, _join_panel)
+	_wire_keyboard_avoidance(_join_addr_edit, _join_panel)
+	_wire_keyboard_avoidance(_join_password_edit, _join_panel)
 
 ## Имя игрока общее для вкладок «Создать» и «Подключиться».
 func _wire_player_name_sync() -> void:
@@ -148,7 +142,7 @@ func _sync_player_name(target: LineEdit, value: String) -> void:
 	_syncing_player_names = false
 
 func _build_player_list() -> void:
-	if _lobby_menu == null:
+	if _lobby_panel == null:
 		return
 	if _players_template != null:
 		_players_viewport = Control.new()
@@ -158,8 +152,8 @@ func _build_player_list() -> void:
 		_players_viewport.mouse_filter = Control.MOUSE_FILTER_STOP
 		_players_viewport.gui_input.connect(_on_player_viewport_gui_input)
 		_players_viewport.resized.connect(_update_lobby_scroll)
-		_lobby_menu.add_child(_players_viewport)
-		_lobby_menu.move_child(_players_viewport, _players_template.get_index() + 1)
+		_lobby_panel.add_child(_players_viewport)
+		_lobby_panel.move_child(_players_viewport, _players_template.get_index() + 1)
 		_players_template.visible = false
 	_player_list = VBoxContainer.new()
 	_player_list.name = "PlayerNames"
@@ -180,7 +174,7 @@ func _build_player_list() -> void:
 		_player_list.offset_bottom = 104.0
 		_player_list.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		_player_list.grow_vertical = Control.GROW_DIRECTION_BOTH
-		_lobby_menu.add_child(_player_list)
+		_lobby_panel.add_child(_player_list)
 	_setup_lobby_scroll()
 
 func _setup_lobby_scroll() -> void:
@@ -206,6 +200,23 @@ func _setup_lobby_scroll() -> void:
 	_set_visible(_scroll_end_marker, false)
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and (event as InputEventKey).echo:
+		return
+	if event.is_action_pressed("back_close"):
+		Sfx.play("click")
+		_on_back()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("confirm"):
+		Sfx.play("click")
+		if _lobby_panel != null and _lobby_panel.visible:
+			get_tree().change_scene_to_file("res://scenes/ui/garage.tscn")
+		elif _join_panel != null and _join_panel.visible:
+			_on_join()
+		else:
+			_on_host()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion:
 		_update_tab_hover(event.position)
 	if _handle_tab_hit_area_input(event):
@@ -255,9 +266,9 @@ func _handle_tab_hit_area_input(event: InputEvent) -> bool:
 		return false
 	if not pressed:
 		return false
-	if _connect_tab != null and _connect_tab.visible and _tab_hit_contains(_connect_tab_hit_area, _connect_tab, point):
+	if _join_tab != null and _join_tab.visible and _tab_hit_contains(_join_tab_hit_area, _join_tab, point):
 		Sfx.play("click")
-		_show_connect()
+		_show_join()
 		get_viewport().set_input_as_handled()
 		return true
 	if _create_tab != null and _create_tab.visible and _tab_hit_contains(_create_tab_hit_area, _create_tab, point):
@@ -273,8 +284,8 @@ func _tab_hit_contains(area: Control, fallback: Control, point: Vector2) -> bool
 
 func _update_tab_hover(point: Vector2) -> void:
 	var next_hover: TextureButton = null
-	if _connect_tab != null and _connect_tab.visible and _tab_hit_contains(_connect_tab_hit_area, _connect_tab, point):
-		next_hover = _connect_tab
+	if _join_tab != null and _join_tab.visible and _tab_hit_contains(_join_tab_hit_area, _join_tab, point):
+		next_hover = _join_tab
 	elif _create_tab != null and _create_tab.visible and _tab_hit_contains(_create_tab_hit_area, _create_tab, point):
 		next_hover = _create_tab
 	if _hovered_tab == next_hover:
@@ -291,8 +302,8 @@ func _reset_tab_hover() -> void:
 	_hovered_tab = null
 	if _create_tab != null:
 		_create_tab.modulate = DIM
-	if _connect_tab != null:
-		_connect_tab.modulate = DIM
+	if _join_tab != null:
+		_join_tab.modulate = DIM
 
 func _build_status() -> void:
 	var bg := get_node_or_null("Background") as Control
@@ -319,11 +330,11 @@ func _build_status() -> void:
 	bg.add_child(_status)
 
 func _wire_buttons() -> void:
-	_wire(_create_button, _on_host)
-	_wire(_connect_button, _on_join)
+	_wire(_create_lobby_button, _on_host)
+	_wire(_join_button, _on_join)
 	_wire(_garage_button, func() -> void:
 		get_tree().change_scene_to_file("res://scenes/ui/garage.tscn"))
-	_wire(_back_menu, _on_back)
+	_wire(_back_button, _on_back)
 
 func _wire(button: BaseButton, action: Callable, hover := true) -> void:
 	if button == null:
@@ -344,25 +355,25 @@ func _show_create() -> void:
 	_reset_tab_hover()
 	_scroll_dragging = false
 	_set_password_warning("")
-	_set_visible(_create_menu, true)
-	_set_visible(_connect_tab, true)
-	_set_visible(_connect_menu, false)
+	_set_visible(_create_panel, true)
+	_set_visible(_join_tab, true)
+	_set_visible(_join_panel, false)
 	_set_visible(_create_tab, false)
-	_set_visible(_lobby_menu, false)
-	_set_visible(_back_menu, true)
+	_set_visible(_lobby_panel, false)
+	_set_visible(_back_button, true)
 	_update_tab_hover(get_viewport().get_mouse_position())
 
-func _show_connect() -> void:
+func _show_join() -> void:
 	_reset_keyboard_avoidance()
 	_reset_tab_hover()
 	_scroll_dragging = false
 	_set_password_warning("")
-	_set_visible(_create_menu, false)
-	_set_visible(_connect_tab, false)
-	_set_visible(_connect_menu, true)
+	_set_visible(_create_panel, false)
+	_set_visible(_join_tab, false)
+	_set_visible(_join_panel, true)
 	_set_visible(_create_tab, true)
-	_set_visible(_lobby_menu, false)
-	_set_visible(_back_menu, true)
+	_set_visible(_lobby_panel, false)
+	_set_visible(_back_button, true)
 	_update_tab_hover(get_viewport().get_mouse_position())
 
 func _show_lobby() -> void:
@@ -370,14 +381,14 @@ func _show_lobby() -> void:
 	_reset_tab_hover()
 	_scroll_dragging = false
 	_set_password_warning("")
-	_set_visible(_create_menu, false)
-	_set_visible(_connect_tab, false)
-	_set_visible(_connect_menu, false)
+	_set_visible(_create_panel, false)
+	_set_visible(_join_tab, false)
+	_set_visible(_join_panel, false)
 	_set_visible(_create_tab, false)
-	_set_visible(_lobby_menu, true)
-	_set_visible(_back_menu, true)
-	if _addr_info != null:
-		_addr_info.text = Net.current_host_endpoint()
+	_set_visible(_lobby_panel, true)
+	_set_visible(_back_button, true)
+	if _server_address_label != null:
+		_server_address_label.text = Net.current_host_endpoint()
 	_refresh_lobby()
 
 func _set_visible(node: CanvasItem, visible: bool) -> void:
@@ -429,15 +440,15 @@ func _on_connected_ok() -> void:
 
 func _on_connection_failed() -> void:
 	_set_status("Не удалось подключиться")
-	_show_connect()
+	_show_join()
 
 func _on_connection_rejected() -> void:
 	_set_status("Неверный пароль")
-	_show_connect()
+	_show_join()
 
 func _on_server_left() -> void:
 	_set_status("Хост завершил игру")
-	_show_connect()
+	_show_join()
 
 func _on_back() -> void:
 	if Net.is_online:
@@ -445,7 +456,7 @@ func _on_back() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/menu.tscn")
 
 func _refresh_lobby() -> void:
-	if _player_list == null or _lobby_menu == null or not _lobby_menu.visible:
+	if _player_list == null or _lobby_panel == null or not _lobby_panel.visible:
 		return
 	# Линия скролла остаётся частью макета, а старый ползунок прячем до завершения раскладки.
 	# _update_lobby_scroll вернёт ползунок, только если список действительно не помещается.
@@ -687,11 +698,6 @@ func _fit_password_edit_to_eye(edit: LineEdit, button: TextureButton) -> void:
 	if edit == null or button == null or edit.get_parent() != button.get_parent():
 		return
 	edit.offset_right = minf(edit.offset_right, button.offset_left - 8.0)
-
-func _hide_label(path: NodePath) -> void:
-	var label := get_node_or_null(path) as Label
-	if label != null:
-		label.visible = false
 
 func _copy_control_layout(from_control: Control, to_control: Control) -> void:
 	to_control.layout_mode = from_control.layout_mode

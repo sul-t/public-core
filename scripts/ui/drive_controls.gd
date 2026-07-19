@@ -27,10 +27,14 @@ var pause_menu_button: BaseButton = null
 var money_readout: Label = null
 
 signal map_requested
+signal garage_requested
 
 var _truck: Truck
+var _drive_only := true
 var _group := ButtonGroup.new()
 var _root_ui: Control = null
+var _drive_map_view: Control = null
+var _garage_btn: BaseButton = null
 var _drive_btn: BaseButton = null
 var _gear_bindings: Array = []
 var _transmission_box: Control = null
@@ -88,15 +92,41 @@ const TRANSMISSION_KNOB_FRAC := {
 ## Привязывает HUD к грузовику. drive_only=false — прячем расстояние/паузу (заправка/погрузка).
 func setup(truck: Truck, drive_only: bool = true) -> void:
 	_truck = truck
+	_drive_only = drive_only
+	# M и Esc должны обрабатываться и тогда, когда открытая карта поставила поездку на паузу.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE  # клики ловят только кнопки, не фон панели
 	_root_ui = _find_node("RootUI") as Control
-	SafeArea.track(_root_ui, SafeArea.ALL)
+	_setup_drive_map(drive_only)
 	_build_gears()
 	_build_pedals()
 	_build_drive_type()
 	_build_gauges()
 	_hide_editor_markers()
 	_setup_drive_only(drive_only)
+
+## Полноэкранная карта поездки — узлы DriveMapView/GarageButton находятся прямо в
+## drive_controls.tscn, поэтому фон и положение кнопки можно менять в редакторе.
+func _setup_drive_map(drive_only: bool) -> void:
+	_drive_map_view = _find_node("DriveMapView") as Control
+	_map_btn = _find_button(["MapButton"])
+	_garage_btn = _find_button(["GarageButton"])
+	if _drive_map_view != null:
+		_drive_map_view.visible = false
+	if _root_ui != null:
+		_root_ui.visible = true
+	if _map_btn != null:
+		_map_btn.visible = drive_only
+		_map_btn.disabled = not drive_only
+		_map_btn.focus_mode = Control.FOCUS_NONE
+		_map_btn.toggle_mode = true
+		_map_btn.set_pressed_no_signal(false)
+		if drive_only and not _map_btn.pressed.is_connected(_emit_map_requested):
+			_map_btn.pressed.connect(_emit_map_requested)
+	if _garage_btn != null:
+		_garage_btn.focus_mode = Control.FOCUS_NONE
+		if not _garage_btn.pressed.is_connected(_emit_garage_requested):
+			_garage_btn.pressed.connect(_emit_garage_requested)
 
 ## Подключает встроенные в drive_controls.tscn стрелки приборов к грузовику.
 func _build_gauges() -> void:
@@ -135,23 +165,52 @@ func _setup_drive_only(drive_only: bool) -> void:
 	if top_hud != null:
 		top_hud.visible = drive_only
 	if drive_only:
-		_map_btn = _find_button(["MapButton"])
 		pause_menu_button = _map_btn
-		if _map_btn != null and not _map_btn.pressed.is_connected(_emit_map_requested):
-			_map_btn.pressed.connect(_emit_map_requested)
 
 func set_hud_visible(enabled: bool) -> void:
+	if not enabled:
+		_release_pointer_actions()
 	visible = enabled
 	if _root_ui != null:
 		_root_ui.visible = enabled
+	if _drive_map_view != null:
+		_drive_map_view.visible = false
 	if _map_btn != null:
+		_map_btn.visible = enabled and _drive_only
 		_map_btn.disabled = not enabled
+		_map_btn.set_pressed_no_signal(false)
 	for pedal in _pedals:
 		var control := pedal[0] as Control
 		if control != null:
 			control.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
 	if _transmission_box != null:
 		_transmission_box.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
+
+func show_drive_map() -> bool:
+	if _drive_map_view == null or not _drive_only:
+		return false
+	_release_pointer_actions()
+	if _root_ui != null:
+		_root_ui.visible = false
+	_drive_map_view.visible = true
+	if _map_btn != null:
+		_map_btn.visible = true
+		_map_btn.disabled = false
+		_map_btn.set_pressed_no_signal(true)
+	return true
+
+func hide_drive_map() -> void:
+	if _drive_map_view != null:
+		_drive_map_view.visible = false
+	if _root_ui != null:
+		_root_ui.visible = true
+	if _map_btn != null:
+		_map_btn.visible = _drive_only
+		_map_btn.disabled = not _drive_only
+		_map_btn.set_pressed_no_signal(false)
+
+func is_drive_map_visible() -> bool:
+	return _drive_map_view != null and _drive_map_view.visible
 
 func update_route_progress(current_x: float, total_x: float) -> void:
 	if _route_pointer == null or _route_start_trigger == null or _route_end_trigger == null:
@@ -170,6 +229,9 @@ func set_cargo_weight(weight: float) -> void:
 func _emit_map_requested() -> void:
 	map_requested.emit()
 
+func _emit_garage_requested() -> void:
+	garage_requested.emit()
+
 ## Кнопка-тумблер привода (задний ↔ полный). Узел-TextureButton в сцене (toggle_mode);
 ## вкл = полный, выкл = задний. Здесь только поведение.
 func _build_drive_type() -> void:
@@ -183,6 +245,34 @@ func _build_drive_type() -> void:
 
 func _on_drive_toggled(on: bool) -> void:
 	_truck.set_drive_type("all" if on else "rear")
+
+## Физические клавиши ПК дублируют экранные органы управления. Обрабатываем только
+## одиночные нажатия, чтобы автоповтор клавиатуры не переключал привод несколько раз.
+func _unhandled_input(event: InputEvent) -> void:
+	if _truck == null or not visible:
+		return
+	if event is InputEventKey and (event as InputEventKey).echo:
+		return
+	var handled := true
+	if event.is_action_pressed("gear_drive"):
+		_set_drive_mode(Truck.DriveMode.DRIVE)
+	elif event.is_action_pressed("gear_reverse"):
+		_set_drive_mode(Truck.DriveMode.REVERSE)
+	elif event.is_action_pressed("gear_park"):
+		_set_drive_mode(Truck.DriveMode.PARK)
+	elif event.is_action_pressed("toggle_awd"):
+		var all_wheel_drive := _truck.drive_wheels != "all"
+		if _drive_btn != null:
+			_drive_btn.set_pressed_no_signal(all_wheel_drive)
+		_on_drive_toggled(all_wheel_drive)
+	elif event.is_action_pressed("toggle_map") and _drive_only:
+		_emit_map_requested()
+	elif event.is_action_pressed("back_close") and is_drive_map_visible():
+		_emit_map_requested()
+	else:
+		handled = false
+	if handled:
+		get_viewport().set_input_as_handled()
 
 ## Селектор передач: кнопки-узлы (ParkGearButton/ReverseGearButton/FirstGearButton/SecondGearButton/DriveGearButton) в одну группу, поведение здесь.
 func _build_gears() -> void:
@@ -279,13 +369,18 @@ func _update_transmission_visual() -> void:
 	_gear_knob.position = center - _gear_knob.size * 0.5
 
 func _event_local_y(e: InputEvent) -> float:
+	var viewport_position := Vector2.ZERO
 	if e is InputEventMouse:
-		return (e as InputEventMouse).position.y
-	if e is InputEventScreenTouch:
-		return (e as InputEventScreenTouch).position.y
-	if e is InputEventScreenDrag:
-		return (e as InputEventScreenDrag).position.y
-	return _transmission_box.get_local_mouse_position().y
+		viewport_position = (e as InputEventMouse).position
+	elif e is InputEventScreenTouch:
+		viewport_position = (e as InputEventScreenTouch).position
+	elif e is InputEventScreenDrag:
+		viewport_position = (e as InputEventScreenDrag).position
+	else:
+		return _transmission_box.get_local_mouse_position().y
+	# InputEvent.position задана в координатах viewport. CanvasLayer, stretch и DPI
+	# меняют её связь с локальной геометрией селектора, поэтому преобразуем явно.
+	return (_transmission_box.get_global_transform_with_canvas().affine_inverse() * viewport_position).y
 
 func _transmission_track_min_y() -> float:
 	var out := INF
@@ -382,6 +477,9 @@ func _release_pedal(action: String) -> void:
 ## При уходе со сцены отпускаем всё, что зажали указателем: change_scene_to_file
 ## освобождает панель ДО того, как грузовик новой сцены прочитает Input — газ не «протечёт».
 func _exit_tree() -> void:
+	_release_pointer_actions()
+
+func _release_pointer_actions() -> void:
 	for action in _ptr_held.keys():
 		Input.action_release(action)
 	_ptr_held.clear()
@@ -399,21 +497,6 @@ func _process(_dt: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	_update_transmission_drag_from_global_input(event)
-	if _map_btn == null or not _map_btn.is_visible_in_tree():
-		return
-	var pressed := false
-	var pos := Vector2.ZERO
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		pressed = mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed
-		pos = mb.position
-	elif event is InputEventScreenTouch:
-		var touch := event as InputEventScreenTouch
-		pressed = touch.pressed
-		pos = touch.position
-	if pressed and _map_btn.get_global_rect().has_point(pos):
-		_emit_map_requested()
-		get_viewport().set_input_as_handled()
 
 func _update_transmission_drag_from_global_input(event: InputEvent) -> void:
 	if not _gear_dragging or _transmission_box == null:
@@ -455,7 +538,7 @@ func _update_inline_gauges() -> void:
 
 func _update_cargo_weight_readout() -> void:
 	if _cargo_weight_readout != null:
-		_cargo_weight_readout.text = "%.1f т" % _cargo_weight
+		_cargo_weight_readout.text = Commodities.format_tons(_cargo_weight)
 
 func _set_needle(anchor: Control, sprite: Sprite2D, value: float, angle0: float, angle1: float) -> void:
 	if anchor == null or sprite == null:
@@ -500,6 +583,9 @@ func _build_runtime_needle(anchor: Control, node_name: String) -> Sprite2D:
 	return sprite
 
 func _needle_pivot(anchor: Control) -> Vector2:
+	var marker := anchor.get_node_or_null("PivotMarker") as Control
+	if marker != null:
+		return marker.position + marker.size * 0.5
 	return Vector2(anchor.size.x * 0.5, anchor.size.y * 0.92)
 
 func _needle_parent_pivot(anchor: Control) -> Vector2:
