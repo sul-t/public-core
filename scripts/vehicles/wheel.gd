@@ -51,7 +51,10 @@ func update(dt: float) -> void:
 	if ray.is_colliding():
 		contact = ray.get_collision_point()
 		normal = ray.get_collision_normal()
-		current_length = ray.global_position.distance_to(contact)
+		# Центр колеса не выходит выше верхнего упора (длина = radius) и ниже
+		# полного отбоя (ray_length), даже при резком ударе или глубоком рельефе.
+		current_length = clampf(
+				ray.global_position.distance_to(contact), radius, ray_length)
 		# При первом касании после полёта обнуляем разность, иначе демпфер даст скачок
 		# (длина прыгает с полного отбоя на контактную) и колесо отскочит «как мячик».
 		if not was_grounded:

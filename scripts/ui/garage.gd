@@ -20,7 +20,9 @@ const UPGRADE_PREFIX := {
 @onready var _back_button: TextureButton = get_node_or_null("GarageBackground/BackButton") as TextureButton
 @onready var _go_button: TextureButton = get_node_or_null("GarageBackground/GoButton") as TextureButton
 @onready var _upgrade_list: Control = get_node_or_null("GarageBackground/UpgradeList") as Control
-@onready var _dodge_preview: Control = find_child("DodgePreview", true, false) as Control
+@onready var _cars: Control = get_node_or_null("GarageBackground/Cars") as Control
+@onready var _dodge_preview: Control = get_node_or_null("GarageBackground/Cars/DodgePreview") as Control
+@onready var _trailer_preview: Control = get_node_or_null("GarageBackground/Trailer") as Control
 @onready var _modal_dimmer: ColorRect = find_child("ModalDimmer", true, false) as ColorRect
 @onready var _confirm_dialog: Control = find_child("UpgradeConfirmDialog", true, false) as Control
 @onready var _confirm_label: Label = find_child("UpgradeConfirmLabel", true, false) as Label
@@ -30,6 +32,8 @@ const UPGRADE_PREFIX := {
 @onready var _info_label: Label = find_child("VehicleInfoLabel", true, false) as Label
 
 var _info_open := false
+var _trailer_mode := false
+var _trailer_id := ""
 var _pending_upgrade_id := ""
 var _upgrade_buttons: Dictionary = {}
 var _upgrade_cost_labels: Dictionary = {}
@@ -38,19 +42,14 @@ var _upgrade_bars: Dictionary = {}
 func _ready() -> void:
 	_force_available_vehicle()
 	GameState.ensure_fuel()
+	GameState.save_game()
 	_configure_scene_hud()
-	_configure_safe_area()
 	_cache_upgrade_nodes()
 	_wire_buttons()
 	_set_single_vehicle_mode()
 	_set_info_open(false)
+	_set_trailer_mode(false)
 	_refresh()
-
-func _configure_safe_area() -> void:
-	SafeArea.track(_info_button, SafeArea.LEFT | SafeArea.TOP, 8.0)
-	SafeArea.track(_back_button, SafeArea.LEFT | SafeArea.BOTTOM, 8.0)
-	SafeArea.track(_go_button, SafeArea.RIGHT | SafeArea.BOTTOM, 8.0)
-	SafeArea.track(_money_panel, SafeArea.RIGHT | SafeArea.TOP, 8.0)
 
 func _force_available_vehicle() -> void:
 	var first := VehicleDB.first_available_truck_id()
@@ -81,21 +80,22 @@ func _configure_scene_hud() -> void:
 	var background := get_node_or_null("GarageBackground") as Control
 	if background != null:
 		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for marker_name in ["TruckHitchMarker", "TrailerHitchMarker"]:
+		var marker := find_child(marker_name, true, false) as CanvasItem
+		if marker != null:
+			marker.visible = false
 	if _money_panel != null:
 		_money_panel.visible = true
 		_money_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _money_label != null:
 		_money_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_set_mouse_filter_recursive(_dodge_preview, Control.MOUSE_FILTER_IGNORE)
+	_set_mouse_filter_recursive(_trailer_preview, Control.MOUSE_FILTER_IGNORE)
 	_set_mouse_filter_recursive(_info_dialog, Control.MOUSE_FILTER_STOP)
 
 func _wire_buttons() -> void:
-	_wire_texture_button(_back_button, func() -> void:
-		get_tree().change_scene_to_file("res://scenes/ui/menu.tscn"))
-	_wire_texture_button(_go_button, func() -> void:
-		GameState.garage_shown = true
-		GameState.save_game()
-		get_tree().change_scene_to_file("res://scenes/ui/trailer_select.tscn"))
+	_wire_texture_button(_back_button, _on_back_pressed)
+	_wire_texture_button(_go_button, _on_go_pressed)
 	_wire_texture_button(_info_button, func() -> void:
 		_set_info_open(not _info_open))
 	_wire_texture_button(_confirm_button, _confirm_upgrade)
@@ -137,14 +137,57 @@ func _set_single_vehicle_mode() -> void:
 		_dodge_preview.visible = GameState.selected_truck == "dodge"
 	_hide_confirm()
 
+func _on_back_pressed() -> void:
+	if _trailer_mode:
+		_set_trailer_mode(false)
+		return
+	get_tree().change_scene_to_file("res://scenes/ui/menu.tscn")
+
+func _on_go_pressed() -> void:
+	if not _trailer_mode:
+		_set_trailer_mode(true)
+		return
+	GameState.garage_shown = true
+	GameState.selected_trailer = _trailer_id
+	Net.set_local_vehicle(GameState.selected_truck, GameState.selected_trailer)
+	GameState.save_game()
+	get_tree().change_scene_to_file("res://scenes/gameplay/map.tscn")
+
+func _set_trailer_mode(enabled: bool) -> void:
+	if enabled and not _trailer_mode:
+		_set_info_open(false)
+	_trailer_mode = enabled
+	_hide_confirm()
+	if enabled:
+		_trailer_id = VehicleDB.trailer_for_truck(
+			GameState.selected_truck,
+			GameState.selected_trailer
+		)
+		if _trailer_id == "" and VehicleDB.TRAILERS.has("dodge_utility"):
+			_trailer_id = "dodge_utility"
+		GameState.selected_trailer = _trailer_id
+		Net.set_local_vehicle(GameState.selected_truck, GameState.selected_trailer)
+
+	if _cars != null:
+		_cars.visible = not enabled
+	if _trailer_preview != null:
+		_trailer_preview.visible = enabled
+	if _info_button != null:
+		_info_button.visible = not enabled
+		_info_button.disabled = enabled
+	if _upgrade_list != null:
+		_upgrade_list.visible = not enabled and not _info_open
+	if _info_dialog != null:
+		_info_dialog.visible = enabled or _info_open
+	_refresh_info_text()
+
 func _refresh() -> void:
 	_force_available_vehicle()
 	if _money_label != null:
 		_money_label.text = "%d" % int(round(GameState.money))
 	for up_id in UPGRADE_PREFIX.keys():
 		_refresh_upgrade(str(up_id))
-	if _info_label != null:
-		_info_label.text = VehicleDB.spec_summary(GameState.selected_truck, GameState.selected_trailer)
+	_refresh_info_text()
 
 func _refresh_upgrade(up_id: String) -> void:
 	var button := _upgrade_buttons.get(up_id) as TextureButton
@@ -160,7 +203,7 @@ func _refresh_upgrade(up_id: String) -> void:
 		button.tooltip_text = str(GameState.UPGRADES[up_id]["hint"])
 		button.modulate = Color.WHITE if not button.disabled else Color(0.62, 0.62, 0.62, 0.82)
 	if cost_label != null:
-		cost_label.text = "MAX" if maxed else "$ %d" % GameState.upgrade_cost(tid, up_id)
+		cost_label.text = "MAX" if maxed else "%d ₽" % GameState.upgrade_cost(tid, up_id)
 		cost_label.add_theme_color_override("font_color", Color(0.95, 0.68, 0.18) if afford or maxed else Color(0.95, 0.35, 0.25))
 
 	var filled := 0
@@ -172,6 +215,8 @@ func _refresh_upgrade(up_id: String) -> void:
 			bar.texture = TEX_BAR_ON if i < filled else TEX_BAR_OFF
 
 func _set_info_open(open: bool) -> void:
+	if _trailer_mode:
+		return
 	_info_open = open
 	if _info_open:
 		_hide_confirm()
@@ -181,10 +226,25 @@ func _set_info_open(open: bool) -> void:
 		_info_button.texture_pressed = TEX_INFO_ON
 	if _upgrade_list != null:
 		_upgrade_list.visible = not _info_open
-	if _info_label != null:
-		_info_label.text = VehicleDB.spec_summary(GameState.selected_truck, GameState.selected_trailer)
+	_refresh_info_text()
 	if _info_dialog != null:
 		_info_dialog.visible = _info_open
+
+func _refresh_info_text() -> void:
+	if _info_label == null:
+		return
+	if not _trailer_mode:
+		_info_label.text = VehicleDB.spec_summary(GameState.selected_truck, GameState.selected_trailer)
+		return
+	if not VehicleDB.TRAILERS.has(_trailer_id):
+		_info_label.text = "Прицеп не выбран"
+		return
+	var trailer: Dictionary = VehicleDB.TRAILERS[_trailer_id]
+	_info_label.text = "%s\nВместимость: %d т\nНазначение: %s" % [
+		str(trailer.get("name", "Прицеп")),
+		int(trailer.get("capacity", 0)),
+		str(trailer.get("cargo", "Груз")),
+	]
 
 func _show_confirm(up_id: String) -> void:
 	var tid := GameState.selected_truck
@@ -192,7 +252,7 @@ func _show_confirm(up_id: String) -> void:
 		return
 	_pending_upgrade_id = up_id
 	if _confirm_label != null:
-		_confirm_label.text = "Стоимость улучшения: %d$\nВы уверены?" % GameState.upgrade_cost(tid, up_id)
+		_confirm_label.text = "Стоимость улучшения: %d ₽\nВы уверены?" % GameState.upgrade_cost(tid, up_id)
 	if _modal_dimmer != null:
 		_modal_dimmer.visible = true
 	if _confirm_dialog != null:
@@ -213,3 +273,20 @@ func _hide_confirm() -> void:
 		_modal_dimmer.visible = false
 	if _confirm_dialog != null:
 		_confirm_dialog.visible = false
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and (event as InputEventKey).echo:
+		return
+	if event.is_action_pressed("back_close"):
+		Sfx.play("click")
+		if _confirm_dialog != null and _confirm_dialog.visible:
+			_hide_confirm()
+		elif _info_open:
+			_set_info_open(false)
+		else:
+			_on_back_pressed()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("confirm") and _confirm_dialog != null and _confirm_dialog.visible:
+		Sfx.play("click")
+		_confirm_upgrade()
+		get_viewport().set_input_as_handled()

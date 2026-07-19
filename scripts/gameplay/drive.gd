@@ -1,13 +1,12 @@
 extends Node2D
-## Сцена поездки: грузовик едет от гаража до выбранной на карте точки.
-## Дорога конечная — по приезду показываем панель и кнопку возврата на карту.
+## Сцена поездки: грузовик едет от исходной до выбранной на карте точки.
+## Дорога ограничена двумя знаками: пересечение стартового возвращает в исходную точку,
+## пересечение финишного переносит в пункт назначения и сразу открывает карту.
 
 @onready var truck: RigidBody2D = $Truck
-@onready var arrival_panel: Control = $HUD/ArrivalPanel
-@onready var arrival_title: Label = $HUD/ArrivalPanel/Box/Title
-@onready var back_button: Button = $HUD/ArrivalPanel/Box/BackButton
-@onready var destination: Node2D = $Destination
-@onready var dest_sign: Label = $Destination/Sign
+@onready var route_signs: Node2D = $RouteSigns
+@onready var start_trigger: Area2D = $RouteSigns/StartTrigger
+@onready var end_trigger: Area2D = $RouteSigns/EndTrigger
 @onready var menu_panel: Control = $HUD/MenuPanel
 ## Скорость/расстояние/кнопка карты живут в панели управления (drive_controls.tscn) — берём ссылки
 ## из неё в _setup_controls (группа TripHudGroup), чтобы их положение правилось в редакторе.
@@ -16,35 +15,42 @@ var distance_readout: Label = null
 var pause_menu_button: BaseButton = null
 @onready var resume_button: Button = $HUD/MenuPanel/Box/ResumeButton
 @onready var garage_button: Button = $HUD/MenuPanel/Box/GarageButton
+@onready var emergency_fuel_panel: Control = $HUD/EmergencyFuelPanel
+@onready var emergency_fuel_box: Panel = $HUD/EmergencyFuelPanel/Box
+@onready var emergency_fuel_info: Label = $HUD/EmergencyFuelPanel/Box/Info
+@onready var emergency_refuel_button: Button = $HUD/EmergencyFuelPanel/Box/RefuelButton
+@onready var emergency_garage_button: Button = $HUD/EmergencyFuelPanel/Box/GarageButton
 @onready var road_layer: Node2D = $RoadLayer
 @onready var hud: CanvasLayer = $HUD
 
 ## Груз текущего рейса: в кузове машины или в прицепе. Заполняется в _setup_cargo.
 var cargo: Cargo = null
-var _cargo_label: Label = null
-## Подпись груза в HUD/прибытии ("Груз" для ящиков, "Уголь" для угля).
-var _cargo_name: String = "Груз"
 ## Прицеп (если выбран тягач с прицепом). Заполняется в _setup_trailer.
 var trailer: Trailer = null
 ## HUD-баланс денег.
 var _money_label: Label = null
 ## Экранное управление (селектор передач + педали).
 var _controls: DriveControls = null
-## Справочная карта, открытая поверх поездки кнопкой MapButton.
-var _map_overlay: Node = null
-
 ## Уровень земли (верх дороги) на плоских участках, пиксели по Y.
 const GROUND_Y := 120.0
+## Машина появляется чуть впереди стартового знака, чтобы к нему можно было вернуться задним ходом.
+const ROUTE_START_X := 320.0
+## За знаком остаётся участок земли, на котором машина успевает пересечь триггер целиком.
+const ROUTE_LIMIT_PAD := 240.0
+## Финишный знак стоит до геометрического края дороги, чтобы камера не показывала её обрыв.
+const END_SIGN_INSET := 420.0
 ## Высота холмов на холмистом маршруте, пиксели.
 const HILL_AMP := 150.0
 ## Амплитуда лёгких перекатов на «равнинном» маршруте, пиксели (дорога не строго плоская).
 const FLAT_ROLL := 26.0
 ## Длина одного участка покрытия (px) — шаг вариаций «пятен» внутри типа дороги.
 const SURFACE_BAND := 600.0
-## Ухабистость АСФАЛЬТА: амплитуда мелких неровностей полотна (px), накладывается поверх
-## профиля. 0 = идеально гладко. Видно в инспекторе на узле Drive (drive.tscn). Другие
-## покрытия (грунт/песок/снег) свою «фактуру» получают иначе — здесь только асфальт.
-@export var asphalt_bump: float = 8.0
+## Амплитуда мелких неровностей асфальта (px). Асфальт остаётся почти гладким,
+## а лёгкая фактура не даёт полотну выглядеть идеально ровным. 0 = без мелких неровностей.
+@export var asphalt_bump: float = 2.0
+## Амплитуда ухабов на плохой грунтовой дороге (px). Волны шире асфальтовых, поэтому
+## они ощущаются подвеской, но не вызывают резкой тряски.
+@export var rough_road_bump: float = 6.0
 
 ## Запасные значения, если сцену запустили напрямую (без выбора на карте).
 var route_length: float = 5000.0
@@ -53,12 +59,14 @@ var route_hilly: bool = false
 ## Тип дороги маршрута ("asphalt"/"mud"/"snow"/"sand") — задаёт базовое покрытие.
 var route_surface: String = "asphalt"
 var _arrived: bool = false
+## Фактическая координата финишного знака; route_length остаётся полной длиной геометрии дороги.
+var _route_end_x: float = 0.0
 ## Авторская дорога этого рейса (Road, нарисованная в редакторе) или null → процедурный рельеф.
 var _road: Road = null
 ## Карта «ключ ребра (GameState.route_edge_key) → сцена дороги». Маршрутов без записи здесь
 ## строятся процедурно. Добавил дорогу = нарисовал сцену + строку сюда.
 const ROADS := {
-	"Гараж|Город": "res://scenes/roads/garage_gorod.tscn",
+	"Гараж|Город": "res://scenes/roads/garage_city.tscn",
 }
 
 func _ready() -> void:
@@ -68,25 +76,20 @@ func _ready() -> void:
 	route_hilly = GameState.route_hilly
 	route_surface = GameState.route_surface
 
-	# Ограничиваем дорогу: старт рейса x=0, финиш у точки x=route_length.
-	truck.limit_min_x = 0.0
-	truck.limit_max_x = route_length
-
 	# Авторская дорога (нарисованная в редакторе) для этого ребра — если есть, она строит
 	# полотно и коллизию; иначе рельеф генерится процедурно (_build_ground).
 	_load_road()
 	if _road == null:
 		_build_ground()
 	truck.surface_at = _surface_type  # колёса читают покрытие под собой
-
-	destination.position.x = route_length
-	dest_sign.text = route_name
-	arrival_panel.visible = false
-	back_button.pressed.connect(_on_back_pressed)
+	_setup_route_endpoints()
 
 	menu_panel.visible = false
 	resume_button.pressed.connect(_close_menu)
 	garage_button.pressed.connect(_on_garage_pressed)
+	emergency_fuel_panel.visible = false
+	emergency_refuel_button.pressed.connect(_buy_emergency_fuel)
+	emergency_garage_button.pressed.connect(_on_garage_pressed)
 
 	_setup_trailer()
 	_setup_cargo()
@@ -94,6 +97,24 @@ func _ready() -> void:
 	_setup_controls()
 	_setup_net()
 	Sfx.bind_truck(truck)  # озвучка хода (двигатель/юз)
+	# Если сохранение уже содержит пустой бак, не ждём первого process-кадра:
+	# окно должно появиться до того, как игрок успеет взаимодействовать со сценой.
+	if GameState.fuel <= 0.0:
+		_show_emergency_fuel()
+
+## Ставим оба знака точно на поверхность дороги. Машина начинает между ними, поэтому
+## стартовый триггер срабатывает только после осознанного движения назад.
+func _setup_route_endpoints() -> void:
+	truck.place_on_surface(ROUTE_START_X, Callable(self, "_surface_y"))
+	truck.limit_min_x = -ROUTE_LIMIT_PAD
+	truck.limit_max_x = route_length + ROUTE_LIMIT_PAD
+	start_trigger.position = Vector2(0.0, _surface_y(0.0))
+	_route_end_x = maxf(route_length - END_SIGN_INSET, ROUTE_START_X + ROUTE_LIMIT_PAD)
+	end_trigger.position = Vector2(_route_end_x, _surface_y(_route_end_x))
+	# Земля создаётся динамически; возвращаем знаки поверх неё, но оставляем позади машины.
+	move_child(route_signs, truck.get_index())
+	start_trigger.body_entered.connect(_on_route_trigger_entered.bind(false))
+	end_trigger.body_entered.connect(_on_route_trigger_entered.bind(true))
 
 func _exit_tree() -> void:
 	Sfx.bind_truck(null)
@@ -125,8 +146,8 @@ func _setup_controls() -> void:
 	var ctrl_scene: PackedScene = load("res://scenes/ui/drive_controls.tscn")
 	_controls = ctrl_scene.instantiate() as DriveControls
 	hud.add_child(_controls)
-	hud.move_child(arrival_panel, hud.get_child_count() - 1)
 	hud.move_child(menu_panel, hud.get_child_count() - 1)
+	hud.move_child(emergency_fuel_panel, hud.get_child_count() - 1)
 	_controls.setup(truck)  # включает приборку и группу TripHudGroup/TopHUD
 	# Берём ссылки на узлы TripHudGroup из панели — их положение правится в редакторе.
 	speed_readout = _controls.speed_readout
@@ -134,9 +155,10 @@ func _setup_controls() -> void:
 	pause_menu_button = _controls.pause_menu_button
 	_money_label = _controls.money_readout
 	_update_money_hud()
-	_controls.update_route_progress(truck.global_position.x, route_length)
+	_controls.update_route_progress(truck.global_position.x, _route_end_x)
 	_controls.set_cargo_weight(_current_cargo_weight())
-	_controls.map_requested.connect(_open_map)
+	_controls.map_requested.connect(_toggle_map)
+	_controls.garage_requested.connect(_on_garage_pressed)
 
 func _update_money_hud() -> void:
 	if _money_label != null:
@@ -145,12 +167,18 @@ func _update_money_hud() -> void:
 ## Цепляем выбранный или штатный прицеп: отдельное физ-тело + PinJoint2D
 ## в точке фаркопа, чтобы прицеп складывался на рельефе.
 func _setup_trailer() -> void:
-	trailer = TrailerFactory.attach(self, truck, GameState.selected_truck, GameState.selected_trailer)
+	trailer = TrailerFactory.attach(
+		self,
+		truck,
+		GameState.selected_truck,
+		GameState.selected_trailer,
+		Callable(self, "_surface_y")
+	)
 
 ## Грузим сыпучий товар туда, где он был загружен на источнике: в кузов или в прицеп.
 ## Без груза едем порожняком — счётчика груза в HUD нет.
 func _setup_cargo() -> void:
-	if not Commodities.has(GameState.cargo_kind):
+	if GameState.cargo_total_tons() <= 0.0:
 		return  # порожний рейс — груз не спавним
 	var target_body: RigidBody2D = truck
 	var target_bay := VehicleDB.get_bay(GameState.selected_truck)
@@ -170,17 +198,12 @@ func _setup_cargo() -> void:
 	cargo.name = "Cargo"
 	add_child(cargo)  # поверх машины — груз виден в кузове
 
-	_cargo_label = Label.new()
-	_cargo_label.position = Vector2(84, 92)
-	_cargo_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	_cargo_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	_cargo_label.add_theme_constant_override("outline_size", 5)
-	_cargo_label.add_theme_font_size_override("font_size", 24)
-	hud.add_child(_cargo_label)
-
-	cargo.cargo_changed.connect(_on_cargo_changed)
-	_cargo_name = Commodities.name_of(GameState.cargo_kind)
-	cargo.setup_bulk_on_body(target_body, target_bay, GameState.cargo_count, GameState.cargo_kind)
+	cargo.setup_mixed_on_body(
+		target_body,
+		target_bay,
+		GameState.cargo_contents,
+		GameState.cargo_layout
+	)
 
 ## Тип покрытия под точкой x. Весь маршрут одного характера (base = тип дороги),
 ## с самого старта и до конца, внутри — детерминированные «пятна» (patch): наледь
@@ -218,9 +241,6 @@ func _route_patch_surface(base: int) -> int:
 		Surface.Type.SAND: return Surface.Type.ASPHALT  # укатанная твёрдая колея
 		_: return base  # грязь и прочее — без скользких пятен
 
-func _on_cargo_changed(remaining: int, total: int) -> void:
-	_cargo_label.text = "%s: %d/%d" % [_cargo_name, remaining, total]
-
 func _current_cargo_weight() -> float:
 	var weight := 0.0
 	var truck_body := truck as Truck
@@ -250,9 +270,11 @@ func _surface_y(x: float) -> float:
 		# Крупные холмы + мелкая неровность сверху (бугры/впадины), оставаясь проходимыми.
 		var h := sin(x * 0.0021) * 0.55 + sin(x * 0.0009 + 1.7) * 0.35 + sin(x * 0.0050 + 0.5) * 0.18
 		y = GROUND_Y - HILL_AMP * env * h
-	# Ухабистость асфальта: мелкие неровности полотна поверх профиля (env гасит их у краёв).
+	# Фактура покрытия поверх общего профиля; env гасит её у краёв маршрута.
 	if asphalt_bump > 0.0 and route_surface == "asphalt":
 		y -= asphalt_bump * env * _road_bump(x)
+	elif rough_road_bump > 0.0 and route_surface == "mud":
+		y -= rough_road_bump * env * _rough_road_bump(x)
 	return y
 
 ## Псевдослучайные мелкие ухабы полотна, нормировано ≈ −1..1. Сумма несоизмеримых синусов —
@@ -262,6 +284,13 @@ func _road_bump(x: float) -> float:
 	return sin(x * 0.0130 + 1.3) * 0.50 \
 		+ sin(x * 0.0270 + 4.2) * 0.32 \
 		+ sin(x * 0.0510 + 0.7) * 0.18
+
+## Плавные нерегулярные ухабы грунтовки. Более длинные волны, чем у асфальта,
+## не создают частых ударов по колёсам и безопасны для груза.
+func _rough_road_bump(x: float) -> float:
+	return sin(x * 0.0080 + 0.4) * 0.52 \
+		+ sin(x * 0.0150 + 3.1) * 0.30 \
+		+ sin(x * 0.0250 + 5.0) * 0.18
 
 ## Запас земли за краями маршрута (площадки у гаража/точки), пиксели.
 const GROUND_PAD := 300.0
@@ -456,81 +485,104 @@ func _oval(rx: float, ry: float, n: int) -> PackedVector2Array:
 	return pts
 
 func _process(_delta: float) -> void:
+	# Груз в прицепе физически утяжеляет состав, а тягачу передаём его текущую массу ещё и
+	# для расчёта сопротивления/букса. Если часть сырья выпала, Cargo уменьшит extra_load.
+	var truck_body := truck as Truck
+	if truck_body != null:
+		truck_body.towed_load = trailer.extra_load if trailer != null else 0.0
+
 	if speed_readout != null:
 		var kmh := int(round(absf(truck.ground_speed) / 10.0))
 		speed_readout.text = "Скорость: %d км/ч" % kmh
 
 	if distance_readout != null:
-		var remaining := maxf(route_length - truck.global_position.x, 0.0)
+		var remaining := maxf(_route_end_x - truck.global_position.x, 0.0)
 		distance_readout.text = "До «%s»: %d м" % [route_name, int(round(remaining / 10.0))]
 
 	if _controls != null:
-		_controls.update_route_progress(truck.global_position.x, route_length)
+		_controls.update_route_progress(truck.global_position.x, _route_end_x)
 		_controls.set_cargo_weight(_current_cargo_weight())
 
-	if not _arrived and truck.global_position.x >= route_length - 2.0:
-		_arrive()
+	if not _arrived and GameState.fuel <= 0.0 and not emergency_fuel_panel.visible:
+		_show_emergency_fuel()
 
-func _arrive() -> void:
-	_arrived = true
-	# Теперь игрок находится в этой точке — на карте стрелки пойдут уже отсюда.
-	GameState.current_node = route_name
-	arrival_title.text = "Прибыли: %s" % route_name
-	# Груз НЕ продаётся при прибытии — отгрузка идёт на карте в диалоге точки, которая его
-	# принимает (см. map.gd / GameState.deliver_to_node). Здесь только фиксируем, сколько кусков
-	# реально доехало (выжившие в кузове), чтобы их можно было отгрузить. Потеря не штрафуется.
-	if cargo != null:
-		var delivered := cargo.total - cargo.lost
-		arrival_title.text += "\n%s довезено: %d из %d" % [_cargo_name, delivered, cargo.total]
-		if delivered > 0:
-			GameState.cargo_count = delivered
-		else:
-			GameState.clear_cargo()
-	# Автосейв: новая позиция на карте, топливо после поездки, фактический довезённый груз.
-	GameState.save_game()
-	_update_money_hud()
-	if _controls != null:
-		_controls.set_hud_visible(false)  # на финише прячем педали/селектор и их CanvasLayer UI
-		# После финиша возвращаемся на новую карту; гараж открывается из города.
-		back_button.text = "На карту"
-	get_tree().paused = false
-	hud.move_child(arrival_panel, hud.get_child_count() - 1)
-	arrival_panel.visible = true
-
-func _on_back_pressed() -> void:
-	get_tree().paused = false
-	Sfx.bind_truck(null)
-	Net.clear_remote_for_scene()
-	get_tree().change_scene_to_file("res://scenes/gameplay/map.tscn")
-
-func _open_map() -> void:
-	if _map_overlay != null and is_instance_valid(_map_overlay):
-		return
-	Sfx.play("click")
-	GameState.route_progress_x = truck.global_position.x
-	GameState.map_view_only = true
-	var map_scene: PackedScene = load("res://scenes/gameplay/map.tscn")
-	_map_overlay = map_scene.instantiate()
-	_map_overlay.set("view_only", true)
-	_map_overlay.set("embedded", true)
-	_map_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-	_map_overlay.connect("close_requested", Callable(self, "_close_map_overlay"))
-	hud.add_child(_map_overlay)
-	get_tree().paused = true
-
-func _close_map_overlay() -> void:
-	get_tree().paused = false
-	GameState.map_view_only = false
-	if _map_overlay != null and is_instance_valid(_map_overlay):
-		_map_overlay.queue_free()
-	_map_overlay = null
-
-func _open_menu() -> void:
-	menu_panel.visible = true
+func _show_emergency_fuel() -> void:
+	var capacity := float(GameState.effective_truck(GameState.selected_truck).get("fuel_capacity", 60.0))
+	var missing := maxf(capacity - GameState.fuel, 0.0)
+	var price := GameState.roadside_fuel_price()
+	var units := minf(missing, maxf(GameState.money, 0.0) / price)
+	var cost := units * price
+	if units > 0.0:
+		emergency_fuel_info.text = (
+			"Аварийная цена: %d ₽/ед. (×%d)\n" % [int(round(price)), int(GameState.ROADSIDE_FUEL_MULTIPLIER)]
+			+ "Будет залито: %.1f из %.1f ед.\nСтоимость: %d ₽" % [units, missing, int(round(cost))]
+		)
+		emergency_refuel_button.text = "Заправить %.1f ед." % units
+		emergency_refuel_button.disabled = false
+	else:
+		emergency_fuel_info.text = (
+			"Аварийная цена: %d ₽/ед. (×%d)\n" % [int(round(price)), int(GameState.ROADSIDE_FUEL_MULTIPLIER)]
+			+ "Недостаточно средств для дозаправки."
+		)
+		emergency_refuel_button.text = "Недостаточно средств"
+		emergency_refuel_button.disabled = true
 	if _controls != null:
 		_controls.set_hud_visible(false)
-	hud.move_child(menu_panel, hud.get_child_count() - 1)
+	hud.move_child(emergency_fuel_panel, hud.get_child_count() - 1)
+	emergency_fuel_panel.visible = true
 	get_tree().paused = true
+
+func _buy_emergency_fuel() -> void:
+	Sfx.play("click")
+	var purchase := GameState.buy_roadside_fuel()
+	if float(purchase.get("units", 0.0)) <= 0.0:
+		_show_emergency_fuel()
+		return
+	_update_money_hud()
+	emergency_fuel_panel.visible = false
+	if _controls != null:
+		_controls.set_hud_visible(true)
+	get_tree().paused = false
+
+func _on_route_trigger_entered(body: Node2D, at_destination: bool) -> void:
+	if body != truck or _arrived:
+		return
+	_finish_route(route_name if at_destination else GameState.route_from)
+
+func _finish_route(target_node: String) -> void:
+	_arrived = true
+	# Пустой route_from возможен только при прямом запуске drive.tscn из редактора.
+	GameState.current_node = target_node if not target_node.is_empty() else GameState.current_node
+	# Груз НЕ продаётся при прибытии — отгрузка идёт на карте в диалоге точки, которая его
+	# принимает (см. map.gd / GameState.deliver_to_node). Перед сменой сцены фиксируем каждый
+	# материал, который физически остался в кузове/прицепе.
+	if cargo != null:
+		var delivered_contents := cargo.tons_on_board()
+		GameState.set_cargo_state(
+			delivered_contents,
+			GameState.cargo_target,
+			cargo.layout_on_board()
+		)
+	# Автосейв: выбранная сторона дороги, топливо после поездки и фактически оставшийся груз.
+	GameState.save_game()
+	get_tree().paused = false
+	GameState.map_view_only = false
+	Sfx.bind_truck(null)
+	Net.clear_remote_for_scene()
+	# Сигнал приходит во время шага физики, поэтому смену сцены откладываем до безопасной фазы.
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/gameplay/map.tscn")
+
+func _toggle_map() -> void:
+	if _controls == null:
+		return
+	Sfx.play("click")
+	if _controls.is_drive_map_visible():
+		_controls.hide_drive_map()
+		get_tree().paused = false
+		return
+	GameState.route_progress_x = truck.global_position.x
+	if _controls.show_drive_map():
+		get_tree().paused = true
 
 func _close_menu() -> void:
 	menu_panel.visible = false
@@ -538,10 +590,10 @@ func _close_menu() -> void:
 		_controls.set_hud_visible(true)
 	get_tree().paused = false
 
-## Прерываем рейс и возвращаемся в гараж; на карте игрок остаётся в городе-хабе.
+## Прерываем рейс и возвращаемся в гараж. Текущую точку сохраняем: гараж доступен
+## из любого узла карты и не должен телепортировать игрока в город.
 func _on_garage_pressed() -> void:
 	get_tree().paused = false
 	Sfx.bind_truck(null)
 	Net.clear_remote_for_scene()
-	GameState.current_node = "Город"
 	get_tree().change_scene_to_file("res://scenes/ui/garage.tscn")

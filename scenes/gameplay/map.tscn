@@ -1,9 +1,18 @@
 [gd_scene format=3 uid="uid://c8kvkx0b2juqr"]
 
 [ext_resource type="Script" uid="uid://dx05ir523qk1e" path="res://scripts/gameplay/map.gd" id="1_map"]
-[ext_resource type="Texture2D" uid="uid://blpbr4hndu6n5" path="res://sprites/map/background.png" id="2_background"]
+[ext_resource type="Texture2D" uid="uid://cm8dr4nx7fnjo" path="res://sprites/map/route_map.png" id="2_vex2a"]
 [ext_resource type="Texture2D" uid="uid://duhf8l0er4wpm" path="res://sprites/map/node_button.png" id="3_node_button"]
-[ext_resource type="Texture2D" uid="uid://bikqpp1pumaue" path="res://sprites/ui/common/back_button.png" id="6_mlpex"]
+[ext_resource type="Texture2D" uid="uid://jaxtg1j43ogl" path="res://sprites/map/info/panel_factory.png" id="4_f2q6j"]
+[ext_resource type="Texture2D" uid="uid://b87cpatqhl4g5" path="res://sprites/ui/common/back_next_button.png" id="4_jptrb"]
+[ext_resource type="Texture2D" uid="uid://ddw3m5o22t4xn" path="res://sprites/map/info/field_single_line.png" id="5_p3s4c"]
+[ext_resource type="Texture2D" uid="uid://m2y6lg3hns41" path="res://sprites/map/info/field_title_mask.png" id="6_vex2a"]
+[ext_resource type="FontFile" uid="uid://c6lec3dsk4p6x" path="res://fonts/ui/quicksand_medium.ttf" id="7_jeve0"]
+[ext_resource type="Texture2D" uid="uid://blhpop0r3ors4" path="res://sprites/map/info/field_double_line.png" id="8_bf830"]
+[ext_resource type="Texture2D" uid="uid://c5a3d5nc6m1kq" path="res://sprites/map/info/button_load.png" id="9_p3s4c"]
+[ext_resource type="Texture2D" uid="uid://in5cd8outkw7" path="res://sprites/map/info/button_unload.png" id="10_vex2a"]
+[ext_resource type="Texture2D" uid="uid://dw3pg0jy6lba0" path="res://sprites/map/info/button_close.png" id="10_x708t"]
+[ext_resource type="Texture2D" uid="uid://c7f8g3d0wpl7c" path="res://sprites/map/info/panel_location.png" id="12_vex2a"]
 
 [node name="Map" type="Control" unique_id=898371267]
 layout_mode = 3
@@ -28,15 +37,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_background")
+texture = ExtResource("2_vex2a")
 expand_mode = 1
 
 [node name="CityNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=953381771]
 layout_mode = 0
-offset_left = 517.0
-offset_top = 297.0
-offset_right = 607.0
-offset_bottom = 387.0
+offset_left = 527.0
+offset_top = 292.0
+offset_right = 617.0
+offset_bottom = 382.0
 pivot_offset = Vector2(45, 45)
 texture_normal = ExtResource("3_node_button")
 ignore_texture_size = true
@@ -44,10 +53,10 @@ stretch_mode = 5
 
 [node name="FuelStationNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=312119508]
 layout_mode = 0
-offset_left = 814.0
-offset_top = 466.0
-offset_right = 884.0
-offset_bottom = 536.0
+offset_left = 829.0
+offset_top = 469.0
+offset_right = 899.0
+offset_bottom = 539.0
 pivot_offset = Vector2(35, 35)
 texture_normal = ExtResource("3_node_button")
 ignore_texture_size = true
@@ -55,10 +64,10 @@ stretch_mode = 5
 
 [node name="IronMineNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=1871543723]
 layout_mode = 0
-offset_left = 816.0
-offset_top = 151.0
-offset_right = 886.0
-offset_bottom = 221.0
+offset_left = 831.0
+offset_top = 136.0
+offset_right = 901.0
+offset_bottom = 206.0
 pivot_offset = Vector2(35, 35)
 texture_normal = ExtResource("3_node_button")
 ignore_texture_size = true
@@ -66,10 +75,10 @@ stretch_mode = 5
 
 [node name="CoalMineNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=1693037022]
 layout_mode = 0
-offset_left = 266.0
-offset_top = 465.0
-offset_right = 336.0
-offset_bottom = 535.0
+offset_left = 255.0
+offset_top = 468.0
+offset_right = 325.0
+offset_bottom = 538.0
 pivot_offset = Vector2(35, 35)
 texture_normal = ExtResource("3_node_button")
 ignore_texture_size = true
@@ -77,12 +86,719 @@ stretch_mode = 5
 
 [node name="FurnaceNodeButton" type="TextureButton" parent="MapContent/MapBackground" unique_id=1024820894]
 layout_mode = 0
-offset_left = 266.0
-offset_top = 151.0
-offset_right = 336.0
-offset_bottom = 221.0
+offset_left = 254.0
+offset_top = 136.0
+offset_right = 324.0
+offset_bottom = 206.0
 pivot_offset = Vector2(35, 35)
 texture_normal = ExtResource("3_node_button")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="SteelMillInfoPanel" type="TextureRect" parent="MapContent" unique_id=1111498479]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -269.67392
+offset_right = 225.0
+offset_bottom = 269.67392
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_f2q6j")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Details" type="VBoxContainer" parent="MapContent/SteelMillInfoPanel" unique_id=1524257324]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 123.67391
+offset_right = -20.0
+offset_bottom = -101.67398
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="ProductionSection" type="TextureRect" parent="MapContent/SteelMillInfoPanel/Details" unique_id=886288865]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 2
+texture = ExtResource("5_p3s4c")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="TitleMask" type="TextureRect" parent="MapContent/SteelMillInfoPanel/Details/ProductionSection" unique_id=113560783]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -21.000092
+offset_right = -234.0
+offset_bottom = -9.682079
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MapContent/SteelMillInfoPanel/Details/ProductionSection/TitleMask" unique_id=269885864]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 10.0
+offset_right = 150.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 20
+text = "Производство"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MapContent/SteelMillInfoPanel/Details/ProductionSection/TitleMask" unique_id=1727136996]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 25.000092
+offset_right = 365.0
+offset_bottom = 66.00009
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 18
+text = "Сталь (на складе — 0т)"
+vertical_alignment = 1
+
+[node name="AcceptanceSection" type="TextureRect" parent="MapContent/SteelMillInfoPanel/Details" unique_id=1642460592]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 2
+texture = ExtResource("8_bf830")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="TitleMask" type="TextureRect" parent="MapContent/SteelMillInfoPanel/Details/AcceptanceSection" unique_id=1929578280]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -41.00009
+offset_right = -292.0
+offset_bottom = -29.682076
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MapContent/SteelMillInfoPanel/Details/AcceptanceSection/TitleMask" unique_id=503740866]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 29.0
+offset_right = 93.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 20
+text = "Приемка"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MapContent/SteelMillInfoPanel/Details/AcceptanceSection/TitleMask" unique_id=664207218]
+layout_mode = 0
+offset_left = -5.0
+offset_top = 45.00009
+offset_right = 364.0
+offset_bottom = 121.00009
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 18
+text = "Уголь — 80 ₽/т
+Жел. руда — 116.67 ₽/т"
+vertical_alignment = 1
+
+[node name="RecipeSection" type="TextureRect" parent="MapContent/SteelMillInfoPanel/Details" unique_id=1950641893]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 2
+texture = ExtResource("5_p3s4c")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="TitleMask" type="TextureRect" parent="MapContent/SteelMillInfoPanel/Details/RecipeSection" unique_id=602612995]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -32.00009
+offset_right = -309.0
+offset_bottom = -20.68208
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MapContent/SteelMillInfoPanel/Details/RecipeSection/TitleMask" unique_id=1555111059]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 20.0
+offset_right = 74.0
+offset_bottom = 45.0
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 20
+text = "Рецепт"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MapContent/SteelMillInfoPanel/Details/RecipeSection/TitleMask" unique_id=2071512496]
+layout_mode = 0
+offset_left = -5.0
+offset_top = 36.00009
+offset_right = 364.0
+offset_bottom = 77.00009
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 18
+text = "2.5т Уголь + 1.8т Жел. руда→ 0.4т Сталь"
+vertical_alignment = 1
+
+[node name="WarehouseSection" type="TextureRect" parent="MapContent/SteelMillInfoPanel/Details" unique_id=424851667]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 2
+texture = ExtResource("8_bf830")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="TitleMask" type="TextureRect" parent="MapContent/SteelMillInfoPanel/Details/WarehouseSection" unique_id=1482060912]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -27.647152
+offset_right = -319.0
+offset_bottom = -51.31207
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MapContent/SteelMillInfoPanel/Details/WarehouseSection/TitleMask" unique_id=1709010394]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 16.0
+offset_right = 65.0
+offset_bottom = 41.0
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 20
+text = "Склад"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MapContent/SteelMillInfoPanel/Details/WarehouseSection/TitleMask" unique_id=1379238187]
+layout_mode = 0
+offset_left = -5.0
+offset_top = 31.647156
+offset_right = 364.0
+offset_bottom = 107.647156
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 18
+text = "Уголь — 0т
+Жел. руда — 0т"
+vertical_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="MapContent/SteelMillInfoPanel" unique_id=365917860]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 434.67392
+offset_right = 430.0
+offset_bottom = 518.67395
+
+[node name="LoadButton" type="TextureButton" parent="MapContent/SteelMillInfoPanel/Actions" unique_id=1405569348]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+texture_normal = ExtResource("9_p3s4c")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="UnloadButton" type="TextureButton" parent="MapContent/SteelMillInfoPanel/Actions" unique_id=148784822]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+texture_normal = ExtResource("10_vex2a")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Header" type="Control" parent="MapContent/SteelMillInfoPanel" unique_id=1285708286]
+anchors_preset = 0
+offset_left = 3.0
+offset_top = 3.6739197
+offset_right = 447.0
+offset_bottom = 79.67392
+
+[node name="NodeTitle" type="Label" parent="MapContent/SteelMillInfoPanel/Header" unique_id=1593063719]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -75.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 24
+text = "Металлургический завод"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseButton" type="TextureButton" parent="MapContent/SteelMillInfoPanel/Header" unique_id=2101436190]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = -30.0
+offset_right = -15.0
+offset_bottom = 30.0
+grow_horizontal = 0
+grow_vertical = 2
+texture_normal = ExtResource("10_x708t")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="CoalMineInfoPanel" type="TextureRect" parent="MapContent" unique_id=529442403]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -139.23914
+offset_right = 225.0
+offset_bottom = 139.23914
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("12_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Details" type="VBoxContainer" parent="MapContent/CoalMineInfoPanel" unique_id=144376560]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 123.67391
+offset_right = -20.0
+offset_bottom = -101.67398
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="ProductionSection" type="TextureRect" parent="MapContent/CoalMineInfoPanel/Details" unique_id=572106557]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 2
+texture = ExtResource("5_p3s4c")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="TitleMask" type="TextureRect" parent="MapContent/CoalMineInfoPanel/Details/ProductionSection" unique_id=1509661563]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -21.000092
+offset_right = -234.0
+offset_bottom = -9.682079
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MapContent/CoalMineInfoPanel/Details/ProductionSection/TitleMask" unique_id=1908139026]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 10.0
+offset_right = 150.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 20
+text = "Производство"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MapContent/CoalMineInfoPanel/Details/ProductionSection/TitleMask" unique_id=1399664735]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 25.000092
+offset_right = 365.0
+offset_bottom = 66.00009
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 18
+text = "Уголь (на складе — ∞)"
+vertical_alignment = 1
+
+[node name="Actions" type="Control" parent="MapContent/CoalMineInfoPanel" unique_id=264856130]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 175.23914
+offset_right = 430.0
+offset_bottom = 259.23914
+
+[node name="LoadButton" type="TextureButton" parent="MapContent/CoalMineInfoPanel/Actions" unique_id=1712720080]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -42.0
+offset_right = 100.0
+offset_bottom = 42.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("9_p3s4c")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Header" type="Control" parent="MapContent/CoalMineInfoPanel" unique_id=384811731]
+anchors_preset = 0
+offset_left = 3.0
+offset_top = 3.6739197
+offset_right = 447.0
+offset_bottom = 79.67392
+
+[node name="NodeTitle" type="Label" parent="MapContent/CoalMineInfoPanel/Header" unique_id=1254751686]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -75.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 24
+text = "Угольная шахта"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseButton" type="TextureButton" parent="MapContent/CoalMineInfoPanel/Header" unique_id=115442097]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = -30.0
+offset_right = -15.0
+offset_bottom = 30.0
+grow_horizontal = 0
+grow_vertical = 2
+texture_normal = ExtResource("10_x708t")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="IronMineInfoPanel" type="TextureRect" parent="MapContent" unique_id=1598315149]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -139.23914
+offset_right = 225.0
+offset_bottom = 139.23914
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("12_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Details" type="VBoxContainer" parent="MapContent/IronMineInfoPanel" unique_id=1956636778]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 123.67391
+offset_right = -20.0
+offset_bottom = -101.67398
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="ProductionSection" type="TextureRect" parent="MapContent/IronMineInfoPanel/Details" unique_id=827431813]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 2
+texture = ExtResource("5_p3s4c")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="TitleMask" type="TextureRect" parent="MapContent/IronMineInfoPanel/Details/ProductionSection" unique_id=1265022474]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -21.000092
+offset_right = -234.0
+offset_bottom = -9.682079
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MapContent/IronMineInfoPanel/Details/ProductionSection/TitleMask" unique_id=1867861372]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 10.0
+offset_right = 150.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 20
+text = "Производство"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MapContent/IronMineInfoPanel/Details/ProductionSection/TitleMask" unique_id=707239496]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 25.000092
+offset_right = 365.0
+offset_bottom = 66.00009
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 18
+text = "Жел. руда (на складе — ∞)"
+vertical_alignment = 1
+
+[node name="Actions" type="Control" parent="MapContent/IronMineInfoPanel" unique_id=718515401]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 175.23914
+offset_right = 430.0
+offset_bottom = 259.23914
+
+[node name="LoadButton" type="TextureButton" parent="MapContent/IronMineInfoPanel/Actions" unique_id=845081642]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -42.0
+offset_right = 100.0
+offset_bottom = 42.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("9_p3s4c")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Header" type="Control" parent="MapContent/IronMineInfoPanel" unique_id=2042867339]
+anchors_preset = 0
+offset_left = 3.0
+offset_top = 3.6739197
+offset_right = 447.0
+offset_bottom = 79.67392
+
+[node name="NodeTitle" type="Label" parent="MapContent/IronMineInfoPanel/Header" unique_id=2078956856]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -75.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 24
+text = "Железная шахта"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseButton" type="TextureButton" parent="MapContent/IronMineInfoPanel/Header" unique_id=116378178]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = -30.0
+offset_right = -15.0
+offset_bottom = 30.0
+grow_horizontal = 0
+grow_vertical = 2
+texture_normal = ExtResource("10_x708t")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="CityInfoPanel" type="TextureRect" parent="MapContent" unique_id=827551285]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -139.23914
+offset_right = 225.0
+offset_bottom = 139.23914
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("12_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Details" type="VBoxContainer" parent="MapContent/CityInfoPanel" unique_id=966134259]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 123.67391
+offset_right = -20.0
+offset_bottom = -101.67398
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="AcceptanceSection" type="TextureRect" parent="MapContent/CityInfoPanel/Details" unique_id=1298401988]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 2
+texture = ExtResource("5_p3s4c")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="TitleMask" type="TextureRect" parent="MapContent/CityInfoPanel/Details/AcceptanceSection" unique_id=1070303115]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -21.000092
+offset_right = -267.0
+offset_bottom = -9.682079
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_vex2a")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MapContent/CityInfoPanel/Details/AcceptanceSection/TitleMask" unique_id=1958715341]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 10.0
+offset_right = 116.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 20
+text = "Принимает"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MapContent/CityInfoPanel/Details/AcceptanceSection/TitleMask" unique_id=459097648]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 25.000092
+offset_right = 365.0
+offset_bottom = 66.00009
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 18
+text = "Сталь — 1475 ₽/т"
+vertical_alignment = 1
+
+[node name="Actions" type="Control" parent="MapContent/CityInfoPanel" unique_id=1883625829]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 175.23914
+offset_right = 430.0
+offset_bottom = 259.23914
+
+[node name="UnloadButton" type="TextureButton" parent="MapContent/CityInfoPanel/Actions" unique_id=456406100]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -42.0
+offset_right = 100.0
+offset_bottom = 42.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("10_vex2a")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Header" type="Control" parent="MapContent/CityInfoPanel" unique_id=1586529464]
+anchors_preset = 0
+offset_left = 3.0
+offset_top = 3.6739197
+offset_right = 447.0
+offset_bottom = 79.67392
+
+[node name="NodeTitle" type="Label" parent="MapContent/CityInfoPanel/Header" unique_id=728556210]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -75.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.8784314, 0.6117647, 0.1764706, 1)
+theme_override_fonts/font = ExtResource("7_jeve0")
+theme_override_font_sizes/font_size = 24
+text = "Город"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseButton" type="TextureButton" parent="MapContent/CityInfoPanel/Header" unique_id=197426420]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = -30.0
+offset_right = -15.0
+offset_bottom = 30.0
+grow_horizontal = 0
+grow_vertical = 2
+texture_normal = ExtResource("10_x708t")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -91,9 +807,11 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -73.0
-offset_right = 250.0
+offset_left = 15.0
+offset_top = -115.0
+offset_right = 115.0
+offset_bottom = -15.0
 grow_vertical = 0
-texture_normal = ExtResource("6_mlpex")
+texture_normal = ExtResource("4_jptrb")
 ignore_texture_size = true
 stretch_mode = 5

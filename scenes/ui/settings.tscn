@@ -1,0 +1,279 @@
+[gd_scene format=3 uid="uid://df04rulvccvxs"]
+
+[ext_resource type="Script" uid="uid://cldsnwvlava1" path="res://scripts/ui/settings.gd" id="1_settings"]
+[ext_resource type="Texture2D" uid="uid://eyplbhg33wrv" path="res://sprites/settings/background.png" id="2_background"]
+[ext_resource type="Texture2D" uid="uid://0mxotacv0roo" path="res://sprites/settings/settings_frame.png" id="3_frame"]
+[ext_resource type="Texture2D" uid="uid://ci6ptkroo74a8" path="res://sprites/settings/volume_3.png" id="7_volume_3"]
+[ext_resource type="Texture2D" uid="uid://bmx07a5gmsrtg" path="res://sprites/settings/volume_track.png" id="8_volume_track"]
+[ext_resource type="Texture2D" uid="uid://khrvp6iwrdbp" path="res://sprites/network_menu/scroll_button.png" id="9_volume_knob"]
+[ext_resource type="Texture2D" uid="uid://ba7pxaicynprd" path="res://sprites/settings/controls_guide.png" id="10_7d8i4"]
+[ext_resource type="Texture2D" uid="uid://2jw5y0fyswuc" path="res://sprites/settings/control_button.png" id="10_control"]
+[ext_resource type="Texture2D" uid="uid://bubligk72wljw" path="res://sprites/settings/reset_button.png" id="11_reset"]
+[ext_resource type="Texture2D" uid="uid://3a1vfegun1bl" path="res://sprites/garage/close_button.png" id="11_sft54"]
+[ext_resource type="Texture2D" uid="uid://b87cpatqhl4g5" path="res://sprites/ui/common/back_next_button.png" id="12_back"]
+[ext_resource type="Texture2D" uid="uid://bc845658revve" path="res://sprites/settings/reset_frame.png" id="13_reset_frame"]
+[ext_resource type="Texture2D" uid="uid://dcoxdpulqgc2x" path="res://sprites/ui/common/no_button.png" id="14_no"]
+[ext_resource type="Texture2D" uid="uid://cdpawbsu5ofui" path="res://sprites/ui/common/yes_button.png" id="15_yes"]
+[ext_resource type="FontFile" uid="uid://c6lec3dsk4p6x" path="res://fonts/ui/quicksand_medium.ttf" id="16_font"]
+
+[node name="Settings" type="Control" unique_id=945400516]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="SettingsBackground" type="TextureRect" parent="." unique_id=55072605]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_background")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="SettingsFrame" type="TextureRect" parent="SettingsBackground" unique_id=1077513715]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -219.10406
+offset_top = -161.40668
+offset_right = 219.10406
+offset_bottom = 161.40668
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_frame")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="VolumeControls" type="Control" parent="SettingsBackground/SettingsFrame" unique_id=358467358]
+layout_mode = 1
+anchor_left = 0.071
+anchor_top = 0.20300001
+anchor_right = 0.91400003
+anchor_bottom = 0.363
+offset_left = -0.008712769
+offset_top = -2.1244354
+offset_right = -1.4181824
+offset_bottom = 0.22542572
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VolumeIcon" type="TextureRect" parent="SettingsBackground/SettingsFrame/VolumeControls" unique_id=1488811311]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -25.0
+offset_right = 50.0
+offset_bottom = 25.0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_volume_3")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="VolumeTrack" type="TextureRect" parent="SettingsBackground/SettingsFrame/VolumeControls" unique_id=1093796084]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -298.0
+offset_top = -3.4358368
+offset_bottom = 1.4455185
+grow_horizontal = 0
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+texture = ExtResource("8_volume_track")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="VolumeKnob" type="TextureRect" parent="SettingsBackground/SettingsFrame/VolumeControls/VolumeTrack" unique_id=658922381]
+custom_minimum_size = Vector2(25, 25)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -25.0
+offset_top = -12.5
+offset_bottom = 12.5
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_volume_knob")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Actions" type="VBoxContainer" parent="SettingsBackground/SettingsFrame" unique_id=1370669354]
+layout_mode = 0
+offset_left = 4.104065
+offset_top = 130.40668
+offset_right = 434.10406
+offset_bottom = 319.40668
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ControlButton" type="TextureButton" parent="SettingsBackground/SettingsFrame/Actions" unique_id=1031730178]
+custom_minimum_size = Vector2(150, 65)
+layout_mode = 2
+texture_normal = ExtResource("10_control")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ResetButton" type="TextureButton" parent="SettingsBackground/SettingsFrame/Actions" unique_id=1827352008]
+custom_minimum_size = Vector2(150, 65)
+layout_mode = 2
+texture_normal = ExtResource("11_reset")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BackButton" type="TextureButton" parent="SettingsBackground" unique_id=2008782197]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -115.0
+offset_right = 115.0
+offset_bottom = -15.0
+grow_vertical = 0
+texture_normal = ExtResource("12_back")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ControlsDimmer" type="ColorRect" parent="SettingsBackground"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0, 0, 0, 0.68)
+
+[node name="ControlsOverlay" type="TextureRect" parent="SettingsBackground" unique_id=545464181]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -463.5
+offset_top = -309.0
+offset_right = 463.5
+offset_bottom = 309.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+texture = ExtResource("10_7d8i4")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="CloseButton" type="TextureButton" parent="SettingsBackground/ControlsOverlay" unique_id=445796956]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -2.5
+offset_right = 97.5
+offset_bottom = 100.0
+grow_horizontal = 0
+texture_normal = ExtResource("11_sft54")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ModalDimmer" type="ColorRect" parent="." unique_id=1377819342]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.62)
+
+[node name="ResetConfirmDialog" type="TextureRect" parent="." unique_id=1159376298]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -138.4
+offset_right = 300.0
+offset_bottom = 138.4
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+texture = ExtResource("13_reset_frame")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="CancelResetButton" type="TextureButton" parent="ResetConfirmDialog" unique_id=1611595247]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -78.0
+offset_right = 240.0
+offset_bottom = -13.0
+grow_vertical = 0
+texture_normal = ExtResource("14_no")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ConfirmResetButton" type="TextureButton" parent="ResetConfirmDialog" unique_id=974633490]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -78.0
+offset_right = -60.0
+offset_bottom = -13.0
+grow_horizontal = 0
+grow_vertical = 0
+texture_normal = ExtResource("15_yes")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="StatusLabel" type="Label" parent="." unique_id=13879917]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -58.0
+offset_right = 260.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.96, 0.69, 0.22, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("16_font")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1

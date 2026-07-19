@@ -2,15 +2,15 @@ extends RefCounted
 class_name VehicleDB
 ## Справочник техники: машины (TRUCKS) и прицепы (TRAILERS) + построитель визуала.
 ## Машины рисуются растровыми ассетами из sprites/vehicles, а физика остаётся на
-## простых полигонах. Колёса у всех на y = WHEEL_Y с радиусом WHEEL_R, чтобы любая
-## техника стояла на дороге (см. drive.tscn / truck.tscn).
+## простых полигонах. WHEEL_Y задаёт стандартную высоту центра, но отдельные оси могут
+## иметь собственный Y для точной посадки в арки. Радиус у всех колёс общий — WHEEL_R.
 ##
 ## Два вида машин:
 ##   has_bed = true  — свой кузов, груз возит сам, прицеп не нужен;
 ##   has_bed = false — тягач, без прицепа груз не везёт.
 ## Прицепы цепляются только к тягачу и рисуются позади кабины.
 
-## Колёса: центр по Y и радиус (общие для всей техники — посадка на дорогу).
+## Колёса: стандартный центр по Y и общий радиус.
 const WHEEL_Y := 14.0
 const WHEEL_R := 18.0
 
@@ -68,11 +68,19 @@ static var TRUCKS := {
 		"acceleration": 980.0,
 		"fuel_capacity": 95.0,
 		"fuel_burn": 0.56,
-		"suspension": {"frequency_hz": 3.6, "damping_ratio": 0.58, "rest_length": 46.0},
+		# Более жёсткая и хорошо демпфированная подвеска: меньше проседает и раскачивается.
+		"suspension": {
+			"frequency_hz": 5.2,
+			"damping_ratio": 0.82,
+			"rest_length": 46.0,
+			"bump_stop": 16000.0,
+		},
 		"cab": PackedVector2Array([Vector2(-92, -42), Vector2(96, -42), Vector2(96, 8), Vector2(-92, 8)]),
 		"bay": {"x_min": -90.0, "x_max": 8.0, "bottom_y": 8.0, "floor_y": -6.0, "wall_top_y": -28.0, "wall_t": 9.0},
 		"bed_color": Color(0.65, 0.18, 0.16),
-		"wheels": [Vector2(-66, WHEEL_Y), Vector2(62, WHEEL_Y)],
+		"wheels": [Vector2(-68.4, 10.4), Vector2(66.0, 6.8)],
+		# Верхний и нижний пределы центра колеса по Y.
+		"wheel_vertical_limits": [Vector2(6.4, 14.0), Vector2(2.4, 12.8)],
 		"visual": {
 			"body": "res://sprites/vehicles/dodge/body.png",
 			"body_scale": 0.30,
@@ -236,10 +244,20 @@ static var TRAILERS := {
 				"color": Color(0.18, 0.18, 0.19),
 			},
 		],
-		"wheels": [Vector2(-224, WHEEL_Y), Vector2(-158, WHEEL_Y)],
+		# Позиции повторяют центры DodgeRearWheel/DodgeFrontWheel из garage.tscn,
+		# пересчитанные из гаражного превью в игровой масштаб нового кузова.
+		"wheels": [Vector2(-221.0, 4.4), Vector2(-188.0, 4.4)],
+		# Верхний и нижний пределы центра колеса по Y.
+		"wheel_vertical_limits": [Vector2(1.2, 9.2), Vector2(1.2, 9.2)],
 		"wheel_visual": {
 			"path": "res://sprites/vehicles/dodge/wheel.png",
-			"scale": 0.28,
+			"scale": 0.25,
+		},
+		"visual": {
+			"body": "res://sprites/vehicles/dodge/trailer_body.png",
+			"body_scale": 0.11,
+			"body_offset": Vector2(-182, -8),
+			"flip_h": true,
 		},
 		"center_of_mass": Vector2(-190, 5),
 	},
@@ -416,9 +434,9 @@ static func spec_summary(truck_id: String, trailer_id: String) -> String:
 	lines.append("Двигатель: тяга %d · до %d км/ч" % [int(truck["acceleration"]), kmh])
 	lines.append("Бак: %d л" % int(truck.get("fuel_capacity", 60.0)))
 	if truck["has_bed"]:
-		lines.append("Грузоподъёмность: %d ящ." % int(truck["capacity"]))
+		lines.append("Грузоподъёмность: %d т" % int(truck["capacity"]))
 	elif TRAILERS.has(trailer_id):
-		lines.append("Грузоподъёмность: %d ящ. (прицеп)" % int(TRAILERS[trailer_id]["capacity"]))
+		lines.append("Грузоподъёмность: %d т (прицеп)" % int(TRAILERS[trailer_id]["capacity"]))
 	else:
 		lines.append("Грузоподъёмность: нужен прицеп")
 	return "\n".join(lines)
@@ -434,14 +452,18 @@ static func build_vehicle(root: Node2D, truck_id: String, trailer_id: String) ->
 		var tr: Dictionary = TRAILERS[trailer_id]
 		_add_poly(root, tr["body"], tr["body_color"])
 		for pos in tr["wheels"]:
-			wheels.append(_add_wheel(root, pos))
+			var wheel := _add_wheel(root, pos)
+			_apply_wheel_vertical_limits(wheel, tr, wheels.size())
+			wheels.append(wheel)
 
 	var wheel_count: int = truck["wheels"].size()
 	if truck.has("visual"):
 		_add_body_sprite(root, truck["visual"])
 		for i in wheel_count:
 			var pos: Vector2 = truck["wheels"][i]
-			wheels.append(_add_wheel(root, pos, _wheel_visual(truck, i, wheel_count)))
+			var wheel := _add_wheel(root, pos, _wheel_visual(truck, i, wheel_count))
+			_apply_wheel_vertical_limits(wheel, truck, i)
+			wheels.append(wheel)
 	else:
 		# Открытый кузов (платформа + борта), затем кабина и окно.
 		if truck["has_bed"]:
@@ -452,7 +474,9 @@ static func build_vehicle(root: Node2D, truck_id: String, trailer_id: String) ->
 			_add_poly(root, truck["window"], Color(0.75, 0.9, 1.0))
 		for i in wheel_count:
 			var pos: Vector2 = truck["wheels"][i]
-			wheels.append(_add_wheel(root, pos))
+			var wheel := _add_wheel(root, pos)
+			_apply_wheel_vertical_limits(wheel, truck, i)
+			wheels.append(wheel)
 
 	return wheels
 
@@ -466,7 +490,40 @@ static func build_chassis_collision(root: Node2D, truck_id: String) -> void:
 		# Платформа + борта — это и опора, и стенки, удерживающие груз при норме.
 		for poly in _bay_polys(truck["bay"]):
 			_add_collision(root, poly)
-	_add_collision(root, truck["cab"])
+		_add_cab_collision_around_bay(root, truck["cab"], truck["bay"])
+	else:
+		_add_collision(root, truck["cab"])
+
+## Данные cab исторически задают общий прямоугольник всего кузова. Для машины с открытым
+## грузовым отсеком нельзя добавлять его целиком: он перекроет внутренность bay и при первом
+## физическом кадре вытолкнет груз наружу. Оставляем только части шасси перед и за отсеком;
+## его дно и борта уже построены отдельными полигонами в _bay_polys.
+static func _add_cab_collision_around_bay(
+		root: Node2D,
+		cab: PackedVector2Array,
+		bay: Dictionary
+) -> void:
+	if cab.is_empty():
+		return
+	var cab_min := cab[0]
+	var cab_max := cab[0]
+	for point in cab:
+		cab_min.x = minf(cab_min.x, point.x)
+		cab_min.y = minf(cab_min.y, point.y)
+		cab_max.x = maxf(cab_max.x, point.x)
+		cab_max.y = maxf(cab_max.y, point.y)
+	var bay_min_x := float(bay["x_min"])
+	var bay_max_x := float(bay["x_max"])
+	if cab_min.x < bay_min_x:
+		_add_collision(root, _rect_points(cab_min.x, cab_min.y, bay_min_x, cab_max.y))
+	if cab_max.x > bay_max_x:
+		_add_collision(root, _rect_points(bay_max_x, cab_min.y, cab_max.x, cab_max.y))
+
+static func _rect_points(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:
+	return PackedVector2Array([
+		Vector2(left, top), Vector2(right, top),
+		Vector2(right, bottom), Vector2(left, bottom),
+	])
 
 static func _add_collision(root: Node2D, points: PackedVector2Array) -> void:
 	var col := CollisionPolygon2D.new()
@@ -476,20 +533,17 @@ static func _add_collision(root: Node2D, points: PackedVector2Array) -> void:
 # ── Кузов и груз ─────────────────────────────────────────────────────────────────
 ## Размер ящика груза (px) — общий для расчёта посадки и спавна.
 const CRATE_SIZE := Vector2(22, 20)
-## Размер куска угля (px) — мельче ящика, поэтому угля влезает заметно больше (см. coal_capacity).
+## Размер физического элемента угля (px).
 const COAL_SIZE := Vector2(16, 14)
 
-## Сколько кусков угля вмещает кузов техники (для шкалы погрузки и спавна груза в поездке).
-## Кусков больше, чем ящиков (они мельче): ~3× capacity, в разумных пределах.
-static func coal_capacity(truck_id: String) -> int:
-	var cap := int(get_truck(truck_id).get("capacity", 3))
-	return clampi(cap * 3, 8, 16)
+## Паспортная грузоподъёмность используется как единый ориентир шкалы погрузки (тонны).
+static func cargo_capacity_tons(truck_id: String) -> float:
+	return maxf(float(get_truck(truck_id).get("capacity", 0.0)), 0.0)
 
-static func trailer_coal_capacity(trailer_id: String) -> int:
+static func trailer_capacity_tons(trailer_id: String) -> float:
 	if not TRAILERS.has(trailer_id):
-		return 0
-	var cap := int((TRAILERS[trailer_id] as Dictionary).get("capacity", 3))
-	return clampi(cap * 3, 8, 30)
+		return 0.0
+	return maxf(float((TRAILERS[trailer_id] as Dictionary).get("capacity", 0.0)), 0.0)
 
 ## Точка сцепки (фаркоп/седло) в локальных координатах тягача — вокруг неё прицеп
 ## поворачивается на рельефе (PinJoint2D, см. trailer.gd).
@@ -501,27 +555,22 @@ static func build_trailer(root: Node2D, trailer_id: String) -> Array[Node2D]:
 	if not TRAILERS.has(trailer_id):
 		return wheels
 	var tr: Dictionary = TRAILERS[trailer_id]
-	_add_poly(root, tr["body"], tr["body_color"])
-	for detail in tr.get("details", []):
-		_add_poly(root, detail["points"], detail["color"])
-	for pos in tr["wheels"]:
-		wheels.append(_add_wheel(root, pos, tr.get("wheel_visual", {})))
+	if tr.has("visual"):
+		_add_body_sprite(root, tr["visual"])
+	else:
+		_add_poly(root, tr["body"], tr["body_color"])
+		for detail in tr.get("details", []):
+			_add_poly(root, detail["points"], detail["color"])
+	for i in tr["wheels"].size():
+		var wheel := _add_wheel(root, tr["wheels"][i], tr.get("wheel_visual", {}))
+		_apply_wheel_vertical_limits(wheel, tr, i)
+		wheels.append(wheel)
 	return wheels
 
 static func trailer_center_of_mass(trailer_id: String) -> Vector2:
 	if not TRAILERS.has(trailer_id):
 		return Vector2(-90, 8)
 	return TRAILERS[trailer_id].get("center_of_mass", Vector2(-90, 8))
-
-## Коллизия прицепа (его кузов) для RigidBody2D.
-static func build_trailer_collision(root: Node2D, trailer_id: String) -> void:
-	if TRAILERS.has(trailer_id):
-		var tr: Dictionary = TRAILERS[trailer_id]
-		if tr.has("bay"):
-			for poly in _bay_polys(tr["bay"]):
-				_add_collision(root, poly)
-		else:
-			_add_collision(root, tr["body"])
 
 ## Геометрия выбранного кузова (bay) или пустой словарь, если своего кузова нет.
 static func get_bay(truck_id: String) -> Dictionary:
@@ -617,6 +666,18 @@ static func _wheel_visual(truck: Dictionary, index: int, count: int) -> Dictiona
 		"scale": float(visual.get("wheel_scale", 1.0)),
 		"flip_h": bool(visual.get("flip_h", false)),
 	}
+
+## Передаёт настроенные в служебной сцене пределы подвески физическому колесу.
+## Vector2.x — верхний Y центра колеса, Vector2.y — нижний Y центра колеса.
+static func _apply_wheel_vertical_limits(wheel: Node2D, data: Dictionary, index: int) -> void:
+	var limits: Variant = data.get("wheel_vertical_limits", [])
+	if typeof(limits) != TYPE_ARRAY or index < 0 or index >= (limits as Array).size():
+		return
+	var axle_limits: Variant = (limits as Array)[index]
+	if axle_limits is Vector2:
+		var vertical := axle_limits as Vector2
+		wheel.set_meta("suspension_upper_y", vertical.x)
+		wheel.set_meta("suspension_lower_y", vertical.y)
 
 static func _add_wheel(root: Node2D, pos: Vector2, visual := {}) -> Node2D:
 	var wheel := Node2D.new()

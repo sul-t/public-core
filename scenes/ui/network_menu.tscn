@@ -5,17 +5,17 @@
 [ext_resource type="Texture2D" uid="uid://mlllpknxgxx5" path="res://sprites/network_menu/start_frame_unselected.png" id="3_ksrji"]
 [ext_resource type="Texture2D" uid="uid://d4fa1uqdyeu51" path="res://sprites/network_menu/join_frame_unselected.png" id="4_yxm5f"]
 [ext_resource type="Texture2D" uid="uid://2b1ply6kp6ip" path="res://sprites/network_menu/join_frame_selected.png" id="5_ye73t"]
-[ext_resource type="Texture2D" uid="uid://cddkob77sj2hu" path="res://sprites/network_menu/join_button.png" id="6_aitec"]
 [ext_resource type="FontFile" uid="uid://c6lec3dsk4p6x" path="res://fonts/ui/quicksand_medium.ttf" id="7_ksrji"]
-[ext_resource type="Texture2D" uid="uid://d34cobn75r5kb" path="res://sprites/network_menu/start_button.png" id="8_g0j3f"]
-[ext_resource type="Texture2D" uid="uid://c26qtsixg06lb" path="res://sprites/ui/common/eye_off.png" id="8_iok5b"]
-[ext_resource type="Texture2D" uid="uid://x4r0v7ccx24b" path="res://sprites/ui/common/eye_on.png" id="9_jt6vi"]
+[ext_resource type="Texture2D" uid="uid://c26qtsixg06lb" path="res://sprites/network_menu/eye_off.png" id="8_iok5b"]
+[ext_resource type="Texture2D" uid="uid://cddkob77sj2hu" path="res://sprites/network_menu/join_button.png" id="8_jt6vi"]
+[ext_resource type="Texture2D" uid="uid://x4r0v7ccx24b" path="res://sprites/network_menu/eye_on.png" id="9_jt6vi"]
 [ext_resource type="Texture2D" uid="uid://d0hqacbknrxy" path="res://sprites/network_menu/lobby_frame.png" id="9_t8mhu"]
 [ext_resource type="Texture2D" uid="uid://bi8dtmvyu4txi" path="res://sprites/network_menu/start_frame_selected.png" id="10_dcbpv"]
 [ext_resource type="Texture2D" uid="uid://d3kvm252dkuax" path="res://sprites/network_menu/garage_button.png" id="10_ybmtf"]
 [ext_resource type="Texture2D" uid="uid://p10hol3trtk5" path="res://sprites/network_menu/scroll_line.png" id="11_e4gok"]
+[ext_resource type="Texture2D" uid="uid://d34cobn75r5kb" path="res://sprites/network_menu/start_button.png" id="11_yo7vd"]
 [ext_resource type="Texture2D" uid="uid://khrvp6iwrdbp" path="res://sprites/network_menu/scroll_button.png" id="12_ora5k"]
-[ext_resource type="Texture2D" uid="uid://bikqpp1pumaue" path="res://sprites/ui/common/back_button.png" id="13_4jxvy"]
+[ext_resource type="Texture2D" uid="uid://b87cpatqhl4g5" path="res://sprites/ui/common/back_next_button.png" id="16_ye73t"]
 
 [node name="NetworkMenu" type="Control" unique_id=1248437066]
 layout_mode = 3
@@ -37,8 +37,7 @@ texture = ExtResource("2_aqkbg")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="CreateButton" type="TextureButton" parent="Background" unique_id=2021704647]
-visible = false
+[node name="CreateTabButton" type="TextureButton" parent="Background" unique_id=2021704647]
 custom_minimum_size = Vector2(350, 412)
 layout_mode = 1
 anchors_preset = 8
@@ -56,7 +55,8 @@ texture_normal = ExtResource("3_ksrji")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="ConnectButton" type="TextureButton" parent="Background" unique_id=2037295220]
+[node name="JoinTabButton" type="TextureButton" parent="Background" unique_id=2037295220]
+visible = false
 custom_minimum_size = Vector2(350, 412)
 layout_mode = 1
 anchors_preset = 8
@@ -65,16 +65,16 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -175.0
-offset_top = -212.0
+offset_top = -206.0
 offset_right = 175.14197
-offset_bottom = 200.00043
+offset_bottom = 206.00043
 grow_horizontal = 2
 grow_vertical = 2
 texture_normal = ExtResource("4_yxm5f")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="ConnectMenu" type="TextureRect" parent="Background" unique_id=1595978768]
+[node name="JoinPanel" type="TextureRect" parent="Background" unique_id=1595978768]
 custom_minimum_size = Vector2(350, 412)
 layout_mode = 1
 anchors_preset = 8
@@ -92,7 +92,26 @@ texture = ExtResource("5_ye73t")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="Connect" type="TextureButton" parent="Background/ConnectMenu" unique_id=1158391758]
+[node name="JoinPasswordVisibilityButton" type="TextureButton" parent="Background/JoinPanel" unique_id=1806719245]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 120.99997
+offset_top = 73.0
+offset_right = 150.99997
+offset_bottom = 103.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("8_iok5b")
+texture_pressed = ExtResource("9_jt6vi")
+texture_hover = ExtResource("9_jt6vi")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="JoinButton" type="TextureButton" parent="Background/JoinPanel" unique_id=1158391758]
 custom_minimum_size = Vector2(325, 50)
 layout_mode = 1
 anchors_preset = 7
@@ -106,11 +125,11 @@ offset_right = 162.5002
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
-texture_normal = ExtResource("6_aitec")
+texture_normal = ExtResource("8_jt6vi")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Background/ConnectMenu" unique_id=1796389496]
+[node name="PlayerNameTemplate" type="Label" parent="Background/JoinPanel" unique_id=1796389496]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -129,7 +148,7 @@ theme_override_font_sizes/font_size = 24
 text = "Султан"
 vertical_alignment = 1
 
-[node name="Port" type="Label" parent="Background/ConnectMenu" unique_id=1860110239]
+[node name="ServerAddressTemplate" type="Label" parent="Background/JoinPanel" unique_id=1860110239]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -148,7 +167,7 @@ theme_override_font_sizes/font_size = 24
 text = "1234"
 vertical_alignment = 1
 
-[node name="Password" type="Label" parent="Background/ConnectMenu" unique_id=193335706]
+[node name="PasswordTemplate" type="Label" parent="Background/JoinPanel" unique_id=193335706]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -167,26 +186,8 @@ theme_override_font_sizes/font_size = 24
 text = "123"
 vertical_alignment = 1
 
-[node name="ConnectPasswordEyeButton" type="TextureButton" parent="Background/ConnectMenu" unique_id=1806719245]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 121.0
-offset_top = 73.000015
-offset_right = 151.0
-offset_bottom = 103.000015
-grow_horizontal = 2
-grow_vertical = 2
-texture_normal = ExtResource("8_iok5b")
-texture_pressed = ExtResource("9_jt6vi")
-texture_hover = ExtResource("9_jt6vi")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="CreateMenu" type="TextureRect" parent="Background" unique_id=1004234884]
+[node name="CreatePanel" type="TextureRect" parent="Background" unique_id=1004234884]
+visible = false
 custom_minimum_size = Vector2(350, 412)
 layout_mode = 1
 anchors_preset = 8
@@ -204,7 +205,26 @@ texture = ExtResource("10_dcbpv")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="Create" type="TextureButton" parent="Background/CreateMenu" unique_id=169653758]
+[node name="CreatePasswordVisibilityButton" type="TextureButton" parent="Background/CreatePanel" unique_id=2012551198]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 120.99997
+offset_top = 73.000015
+offset_right = 150.99997
+offset_bottom = 103.000015
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("8_iok5b")
+texture_pressed = ExtResource("9_jt6vi")
+texture_hover = ExtResource("9_jt6vi")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="CreateLobbyButton" type="TextureButton" parent="Background/CreatePanel" unique_id=169653758]
 custom_minimum_size = Vector2(325, 50)
 layout_mode = 1
 anchors_preset = 7
@@ -218,11 +238,11 @@ offset_right = 162.5002
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
-texture_normal = ExtResource("8_g0j3f")
+texture_normal = ExtResource("11_yo7vd")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Background/CreateMenu" unique_id=224728527]
+[node name="PlayerNameTemplate" type="Label" parent="Background/CreatePanel" unique_id=224728527]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -241,7 +261,7 @@ theme_override_font_sizes/font_size = 24
 text = "Султан"
 vertical_alignment = 1
 
-[node name="Port" type="Label" parent="Background/CreateMenu" unique_id=1297517405]
+[node name="PortTemplate" type="Label" parent="Background/CreatePanel" unique_id=1297517405]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -260,7 +280,7 @@ theme_override_font_sizes/font_size = 24
 text = "1234"
 vertical_alignment = 1
 
-[node name="Password" type="Label" parent="Background/CreateMenu" unique_id=573469760]
+[node name="PasswordTemplate" type="Label" parent="Background/CreatePanel" unique_id=573469760]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -279,26 +299,7 @@ theme_override_font_sizes/font_size = 24
 text = "123"
 vertical_alignment = 1
 
-[node name="CreatePasswordEyeButton" type="TextureButton" parent="Background/CreateMenu" unique_id=2012551198]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 121.0
-offset_top = 73.000015
-offset_right = 151.0
-offset_bottom = 103.000015
-grow_horizontal = 2
-grow_vertical = 2
-texture_normal = ExtResource("8_iok5b")
-texture_pressed = ExtResource("9_jt6vi")
-texture_hover = ExtResource("9_jt6vi")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="LobbyMenu" type="TextureRect" parent="Background" unique_id=216077760]
+[node name="LobbyPanel" type="TextureRect" parent="Background" unique_id=216077760]
 visible = false
 custom_minimum_size = Vector2(350, 412)
 layout_mode = 1
@@ -317,7 +318,7 @@ texture = ExtResource("9_t8mhu")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="Garage" type="TextureButton" parent="Background/LobbyMenu" unique_id=2029197910]
+[node name="GarageButton" type="TextureButton" parent="Background/LobbyPanel" unique_id=2029197910]
 custom_minimum_size = Vector2(325, 50)
 layout_mode = 1
 anchors_preset = 7
@@ -335,7 +336,7 @@ texture_normal = ExtResource("10_ybmtf")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="TextureRect" type="TextureRect" parent="Background/LobbyMenu" unique_id=622985610]
+[node name="PlayerScrollTrack" type="TextureRect" parent="Background/LobbyPanel" unique_id=622985610]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
@@ -352,7 +353,7 @@ texture = ExtResource("11_e4gok")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="ScrollBar2" type="TextureButton" parent="Background/LobbyMenu/TextureRect" unique_id=787248284]
+[node name="PlayerScrollThumb" type="TextureButton" parent="Background/LobbyPanel/PlayerScrollTrack" unique_id=787248284]
 custom_minimum_size = Vector2(5, 5)
 layout_mode = 1
 anchors_preset = 8
@@ -370,7 +371,7 @@ texture_normal = ExtResource("12_ora5k")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="ScrollStartMarker" type="ColorRect" parent="Background/LobbyMenu/TextureRect" unique_id=2078483911]
+[node name="ScrollStartMarker" type="ColorRect" parent="Background/LobbyPanel/PlayerScrollTrack" unique_id=2078483911]
 custom_minimum_size = Vector2(16, 4)
 layout_mode = 1
 anchors_preset = 8
@@ -386,7 +387,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0.75, 1, 1)
 
-[node name="ScrollEndMarker" type="ColorRect" parent="Background/LobbyMenu/TextureRect" unique_id=355502027]
+[node name="ScrollEndMarker" type="ColorRect" parent="Background/LobbyPanel/PlayerScrollTrack" unique_id=355502027]
 custom_minimum_size = Vector2(16, 4)
 layout_mode = 1
 anchors_preset = 8
@@ -402,7 +403,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(1, 0.15, 0.05, 1)
 
-[node name="Adress" type="Label" parent="Background/LobbyMenu" unique_id=1219347985]
+[node name="ServerAddressLabel" type="Label" parent="Background/LobbyPanel" unique_id=1219347985]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -422,7 +423,7 @@ text = "192.168.1.2"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Players" type="Label" parent="Background/LobbyMenu" unique_id=1033408683]
+[node name="PlayersTemplateLabel" type="Label" parent="Background/LobbyPanel" unique_id=1033408683]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -440,7 +441,7 @@ theme_override_fonts/font = ExtResource("7_ksrji")
 theme_override_font_sizes/font_size = 24
 text = "Player 1"
 
-[node name="WarningPassword" type="Label" parent="Background" unique_id=709299671]
+[node name="PasswordWarningLabel" type="Label" parent="Background" unique_id=709299671]
 visible = false
 layout_mode = 1
 anchors_preset = 7
@@ -460,19 +461,21 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BackMenu" type="TextureButton" parent="Background" unique_id=625051064]
+[node name="BackButton" type="TextureButton" parent="Background" unique_id=625051064]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -73.0
-offset_right = 250.0
+offset_left = 15.0
+offset_top = -115.0
+offset_right = 115.0
+offset_bottom = -15.0
 grow_vertical = 0
-texture_normal = ExtResource("13_4jxvy")
+texture_normal = ExtResource("16_ye73t")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="CreateButtonHitArea" type="ColorRect" parent="Background" unique_id=327109436]
+[node name="CreateTabHitArea" type="ColorRect" parent="Background" unique_id=327109436]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -488,7 +491,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0.75, 1, 0.35)
 
-[node name="ConnectButtonHitArea" type="ColorRect" parent="Background" unique_id=1037233668]
+[node name="JoinTabHitArea" type="ColorRect" parent="Background" unique_id=1037233668]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5

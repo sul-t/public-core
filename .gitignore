@@ -1,19 +1,19 @@
-# Godot editor cache and imported resources
+# Godot 4+ specific ignores
 .godot/
 
-# Local and generated builds
+# Godot editor/runtime binary (downloaded locally, not part of the project)
+Godot_v*_linux.x86_64
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Mono-specific ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+# Android/exported build artifacts
 build/
-*.apk
-*.aab
-
-# Signing material must never be committed
-*.keystore
-*.jks
-*.p12
-export_credentials.cfg
-
-# OS and editor files
-.DS_Store
-Thumbs.db
-*.swp
-*~

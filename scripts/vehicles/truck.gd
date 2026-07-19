@@ -44,6 +44,9 @@ class_name Truck
 ## Сопротивление качению как доля тяги (на максимуме скорости). Вместе с множителем
 ## покрытия (Surface.rolling) задаёт «потолок» скорости: где тяга = сопротивлению.
 @export var rolling_resistance: float = 0.30
+## Насколько вес сырья усиливает сопротивление качению. При грузе, равном массе
+## машины, drag умножается на (1 + cargo_rolling_penalty).
+@export var cargo_rolling_penalty: float = 0.65
 ## Сила рабочего тормоза как доля тяги двигателя (педаль тормоза + удержание в P). На
 ## полном нажатии превышает предел сцепления — поэтому реальное замедление упирается в grip.
 @export var brake_strength: float = 2.2
@@ -74,6 +77,11 @@ class_name Truck
 ## Насколько сильный букс блокирует автоматическое переключение. 1.0 = с порога дыма,
 ## больше = даём лёгкой пробуксовке жить, но не щёлкаем передачи при раскрутке колёс.
 @export var shift_slip_lock_factor: float = 1.25
+## Снижение полезного сцепления под тяжёлым грузом. Инерция растёт полностью, а шины
+## не превращают вес сырья в такой же линейный прирост тяги.
+@export var cargo_slip_penalty: float = 0.35
+## На грунте тяжёлые колёса сильнее проваливаются и буксуют.
+@export var mud_cargo_slip_multiplier: float = 1.7
 
 # ── Камера / границы ─────────────────────────────────────────────────────────────
 @export_group("Камера")
@@ -128,6 +136,9 @@ var fuel_burn: float = 2.0
 ## Масса груза на борту (выставляется cargo.gd каждый физ-шаг). Идёт в нагрузку на ось,
 ## чтобы жёсткость подвески пересчитывалась от фактического веса и не было «пробоя».
 var extra_load: float = 0.0
+## Масса сырья в прицепе. Прицеп сам добавляет физическую инерцию; это значение
+## нужно тягачу для весового сопротивления и пробуксовки.
+var towed_load: float = 0.0
 
 ## Сэмплер покрытия: Callable(x: float) -> int (Surface.Type) под точкой x. Выставляет
 ## drive.gd. Если не задан — везде асфальт (база).
@@ -146,6 +157,10 @@ var _wheel_mid_x: float = 0.0
 @onready var camera: Camera2D = $Camera2D
 
 func _ready() -> void:
+	# Шасси сталкивается не только с дорогой, но и с физическим грузом в собственном кузове.
+	# Без LAYER_CARGO восстановленные при смене сцены куски проходили сквозь пол и терялись.
+	collision_layer = VehicleDB.LAYER_CHASSIS
+	collision_mask = VehicleDB.LAYER_TERRAIN | VehicleDB.LAYER_CARGO
 	center_of_mass_mode = RigidBody2D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = com_offset
 	if inertia_override > 0.0:
@@ -188,6 +203,39 @@ func _ready() -> void:
 
 	camera.global_position = global_position
 
+## Ставит шасси сразу в расчётное положение покоя подвески на заданном профиле дороги.
+## Это убирает заметное падение первого кадра при создании сцены поездки.
+func place_on_surface(center_x: float, surface_at: Callable) -> void:
+	if _wheels.is_empty() or not surface_at.is_valid():
+		global_position.x = center_x
+		return
+	var min_x := INF
+	var max_x := -INF
+	for wheel in _wheels:
+		min_x = minf(min_x, wheel.ray.position.x)
+		max_x = maxf(max_x, wheel.ray.position.x)
+	var left_y := float(surface_at.call(center_x + min_x))
+	var right_y := float(surface_at.call(center_x + max_x))
+	global_rotation = atan2(right_y - left_y, maxf(max_x - min_x, 0.001))
+	global_position.x = center_x
+	var compression := _spawn_suspension_compression()
+	var root_y := 0.0
+	for wheel in _wheels:
+		var local_contact := Vector2(
+			wheel.ray.position.x,
+			wheel.attach_y + wheel.rest_length - compression
+		)
+		var rotated_contact := local_contact.rotated(global_rotation)
+		var contact_x := center_x + rotated_contact.x
+		root_y += float(surface_at.call(contact_x)) - rotated_contact.y
+	global_position.y = root_y / float(_wheels.size())
+	camera.global_position = global_position
+
+func _spawn_suspension_compression() -> float:
+	var gravity := float(ProjectSettings.get_setting("physics/2d/default_gravity", 980.0))
+	var omega := TAU * maxf(suspension_frequency_hz, 0.001)
+	return gravity * gravity_scale / (omega * omega)
+
 ## Применяет per-truck override подвески (только заданные поля; остальное — @export-дефолты).
 ## Источник — VehicleDB.TRUCKS[id]["suspension"] (см. _ready). Вызывать ДО _build_wheels.
 func _apply_suspension_override(susp: Dictionary) -> void:
@@ -215,29 +263,34 @@ func _build_wheels(visual_wheels: Array[Node2D]) -> void:
 	var mid_x := (min_x + max_x) * 0.5
 	_wheel_mid_x = mid_x
 
-	# Крепление выше колеса так, чтобы в покое центр колеса оказался на WHEEL_Y.
-	var attach_y := VehicleDB.WHEEL_Y - (suspension_rest_length - VehicleDB.WHEEL_R)
-	var ray_length := suspension_rest_length + suspension_max_travel
-
 	for vw in visual_wheels:
 		var is_drive := _is_drive_wheel(vw.position.x, mid_x)
+		# Каждая ось может иметь собственную высоту покоя и пределы, выставленные в
+		# VehicleDB. Без метаданных сохраняется прежняя геометрия подвески.
+		var default_attach_y := vw.position.y - (suspension_rest_length - VehicleDB.WHEEL_R)
+		var attach_y := float(vw.get_meta("suspension_upper_y", default_attach_y))
+		var lower_y := float(vw.get_meta(
+				"suspension_lower_y", vw.position.y + suspension_max_travel))
+		var wheel_rest_length := vw.position.y - attach_y + VehicleDB.WHEEL_R
+		var ray_length := maxf(
+				lower_y - attach_y + VehicleDB.WHEEL_R, wheel_rest_length)
 		var ray := RayCast2D.new()
 		ray.position = Vector2(vw.position.x, attach_y)
 		ray.target_position = Vector2(0.0, ray_length)
 		ray.collision_mask = VehicleDB.LAYER_TERRAIN  # только террейн, не груз/себя
 		ray.enabled = true
 		add_child(ray)
-		var wheel := Wheel.new(ray, vw, suspension_rest_length, VehicleDB.WHEEL_R,
+		var wheel := Wheel.new(ray, vw, wheel_rest_length, VehicleDB.WHEEL_R,
 				ray_length, attach_y, is_drive, bump_stop_stiffness)
 		_wheels.append(wheel)
 		# Эмиттер под каждым колесом (юз — на всех; букс — только под ведущими, см. _update_dust).
-		_build_dust(vw.position.x, wheel)
+		_build_dust(vw.position, wheel)
 
 ## Эмиттер пыли/брызг из-под ведущего колеса (programmer-art): включается при буксе на
 ## рыхлом покрытии (снег/грязь/песок). Летит назад-вверх из точки контакта.
-func _build_dust(wheel_x: float, wheel: Wheel) -> void:
+func _build_dust(wheel_position: Vector2, wheel: Wheel) -> void:
 	var p := CPUParticles2D.new()
-	p.position = Vector2(wheel_x, VehicleDB.WHEEL_Y + VehicleDB.WHEEL_R)
+	p.position = wheel_position + Vector2(0.0, VehicleDB.WHEEL_R)
 	p.emitting = false
 	p.amount = 16
 	p.lifetime = 0.5
@@ -344,7 +397,8 @@ func _apply_drive(state: PhysicsDirectBodyState2D, forward: Vector2,
 	# поэтому у нуля нет дрожи (силу не нужно отключать порогом).
 	if absf(ground_speed) > 0.01:
 		var drag := motor_force * rolling_resistance * Surface.rolling(surf) * (0.1 + 0.9 * speed_frac)
-		var stop := absf(ground_speed) * (mass + extra_load) / maxf(dt, 0.0001)
+		drag *= 1.0 + cargo_rolling_penalty * _cargo_load_ratio()
+		var stop := absf(ground_speed) * (mass + extra_load + towed_load) / maxf(dt, 0.0001)
 		drag = minf(drag, stop)
 		state.apply_central_force(-forward * signf(ground_speed) * drag)
 
@@ -372,7 +426,10 @@ func _apply_drive(state: PhysicsDirectBodyState2D, forward: Vector2,
 	for w in _wheels:
 		if w.is_drive and w.grounded:
 			f_max += Surface.grip(_surface_type_at(w.contact.x)) * w.load_force
-	f_max *= traction_mu
+	# extra_load уже увеличил нормальную силу подвески. Убираем его линейный бонус к Fmax:
+	# груз сохраняет полную физическую инерцию, но не делает шины пропорционально цепче.
+	# Затем добавляем умеренную потерю сцепления от общей массы сырья; на грязи она сильнее.
+	f_max *= traction_mu * _cargo_traction_factor(surf)
 
 	# Проскальзывание и сила сцепления (упирается в предел → букс).
 	_drive_slip = drive_wheel_speed - ground_speed
@@ -393,6 +450,20 @@ func _apply_drive(state: PhysicsDirectBodyState2D, forward: Vector2,
 
 	# Тяга на машину — центральной силой (устойчиво, без вилли).
 	state.apply_central_force(forward * f_traction)
+
+## Отношение фактической массы сырья (в кузове и прицепе) к массе тягача. Cargo обновляет
+## значения по реально оставшимся на борту кускам, поэтому выпавший груз сразу облегчает ход.
+func _cargo_load_ratio() -> float:
+	return maxf(extra_load + towed_load, 0.0) / maxf(mass, 0.001)
+
+## Множитель доступного сцепления под грузом. Первая часть отменяет искусственный линейный
+## прирост Fmax от настройки грузовой подвески; вторая заставляет тяжёлую машину заметнее
+## буксовать, особенно когда колёса проваливаются в грязь.
+func _cargo_traction_factor(surf: int) -> float:
+	var suspension_load_factor := mass / maxf(mass + extra_load, 0.001)
+	var surface_factor := mud_cargo_slip_multiplier if surf == Surface.Type.MUD else 1.0
+	var load_penalty := 1.0 + cargo_slip_penalty * _cargo_load_ratio() * surface_factor
+	return suspension_load_factor / load_penalty
 
 ## Сила двигателя на ведущую ось через коробку передач. Направление хода и выбор передачи
 ## задаёт режим селектора (drive_mode: P/R/1/2/D); газ (0..1) — это величина. Обороты двигателя

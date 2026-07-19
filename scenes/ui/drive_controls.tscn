@@ -1,21 +1,25 @@
 [gd_scene format=3 uid="uid://c7517g02rewl5"]
 
 [ext_resource type="Script" uid="uid://bxbg5lvfdf2hi" path="res://scripts/ui/drive_controls.gd" id="1_ctrl"]
-[ext_resource type="Texture2D" uid="uid://dg01couw6hwbn" path="res://sprites/hud/map_button.png" id="2_s3bki"]
+[ext_resource type="Texture2D" uid="uid://blpbr4hndu6n5" path="res://sprites/map/background.png" id="2_sde6s"]
+[ext_resource type="Texture2D" uid="uid://dyfse3g3ub3uo" path="res://sprites/hud/garage_button_off.png" id="2_garage_off"]
 [ext_resource type="Texture2D" uid="uid://dtbju8agao7k2" path="res://sprites/hud/route_trace.png" id="3_kb6r4"]
+[ext_resource type="Texture2D" uid="uid://bbwuuxr2p8mnl" path="res://sprites/hud/garage_button_on.png" id="3_qdi01"]
 [ext_resource type="Texture2D" uid="uid://doxcgupc07bry" path="res://sprites/hud/route_pointer.png" id="4_lfvk0"]
+[ext_resource type="Texture2D" uid="uid://bot151t3kpajf" path="res://sprites/hud/map_button_on.png" id="4_ohriy"]
+[ext_resource type="Texture2D" uid="uid://knnaop70viiw" path="res://sprites/hud/map_button_off.png" id="5_6ssw2"]
 [ext_resource type="Texture2D" uid="uid://bxcbyfsgt2en" path="res://sprites/ui/common/money_panel.png" id="5_ecxj2"]
 [ext_resource type="FontFile" uid="uid://dexhwo0j0wrn3" path="res://fonts/ui/strogo_regular.ttf" id="6_e6ioy"]
 [ext_resource type="Texture2D" uid="uid://biwjsmrb3anb2" path="res://sprites/hud/pedals/left_pedal.png" id="6_qaj0j"]
-[ext_resource type="Texture2D" uid="uid://dds2a4ugjomfm" path="res://sprites/hud/hook_button_off.png" id="7_e6ioy"]
-[ext_resource type="Texture2D" uid="uid://brvvk77cp6udp" path="res://sprites/hud/hook_button_on.png" id="8_uwawc"]
-[ext_resource type="Texture2D" uid="uid://l6shq4utxe5o" path="res://sprites/hud/awd_button_off.png" id="9_hubm6"]
-[ext_resource type="Texture2D" uid="uid://djfh0h57ar5pj" path="res://sprites/hud/awd_button_on.png" id="10_xppwi"]
 [ext_resource type="Texture2D" uid="uid://owen7jdtanb7" path="res://sprites/hud/control_panel.png" id="11_65mcl"]
+[ext_resource type="Texture2D" uid="uid://dds2a4ugjomfm" path="res://sprites/hud/hook_button_off.png" id="11_wt4pe"]
+[ext_resource type="Texture2D" uid="uid://brvvk77cp6udp" path="res://sprites/hud/hook_button_on.png" id="12_25dgv"]
 [ext_resource type="Texture2D" uid="uid://b1ij6oa07nsj" path="res://sprites/hud/transmission_box.png" id="12_hehoo"]
 [ext_resource type="Texture2D" uid="uid://b3facv4cktxvg" path="res://sprites/hud/fuel_icon.png" id="12_lfvk0"]
 [ext_resource type="Texture2D" uid="uid://dlooe8kf7w05j" path="res://sprites/hud/panel_needle.png" id="13_ecxj2"]
 [ext_resource type="Texture2D" uid="uid://debwfgdj5aiyh" path="res://sprites/hud/pedals/right_pedal.png" id="13_f24y7"]
+[ext_resource type="Texture2D" uid="uid://l6shq4utxe5o" path="res://sprites/hud/awd_button_off.png" id="13_tcwns"]
+[ext_resource type="Texture2D" uid="uid://djfh0h57ar5pj" path="res://sprites/hud/awd_button_on.png" id="14_aguol"]
 [ext_resource type="Texture2D" uid="uid://c83gcjq71u7e4" path="res://sprites/hud/transmission_knob.png" id="14_i6lef"]
 
 [node name="DriveControls" type="Control" unique_id=413639463]
@@ -29,6 +33,35 @@ mouse_filter = 2
 script = ExtResource("1_ctrl")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=472160579]
+
+[node name="DriveMapView" type="TextureRect" parent="CanvasLayer" unique_id=231043187]
+visible = false
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_sde6s")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="GarageButton" type="TextureButton" parent="CanvasLayer/DriveMapView" unique_id=1191614702]
+process_mode = 3
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -115.0
+offset_right = 115.0
+offset_bottom = -15.0
+grow_vertical = 0
+texture_normal = ExtResource("2_garage_off")
+texture_pressed = ExtResource("3_qdi01")
+texture_hover = ExtResource("3_qdi01")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="RootUI" type="Control" parent="CanvasLayer" unique_id=643325615]
 layout_mode = 3
@@ -48,14 +81,17 @@ offset_bottom = 95.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="MapButton" type="TextureButton" parent="CanvasLayer/RootUI/TopHUD" unique_id=487109296]
-custom_minimum_size = Vector2(75, 75)
+[node name="MapButton" type="TextureButton" parent="CanvasLayer" unique_id=487109296]
+process_mode = 3
 layout_mode = 1
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 85.0
-offset_bottom = 85.0
-texture_normal = ExtResource("2_s3bki")
+offset_left = 15.0
+offset_top = 15.0
+offset_right = 115.0
+offset_bottom = 115.0
+toggle_mode = true
+texture_normal = ExtResource("5_6ssw2")
+texture_pressed = ExtResource("4_ohriy")
+texture_hover = ExtResource("4_ohriy")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -112,9 +148,9 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -162.0
+offset_left = -157.0
 offset_top = 10.0
-offset_right = -12.0
+offset_right = -7.0004883
 offset_bottom = 65.0
 grow_horizontal = 0
 scale = Vector2(0.9828369, 0.99832135)
@@ -148,10 +184,6 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -4.0
-offset_top = -5.0
-offset_right = -4.0
-offset_bottom = -5.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -190,20 +222,20 @@ theme_override_constants/separation = 8
 alignment = 1
 
 [node name="HookButton" type="TextureButton" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/LeftButtons" unique_id=1424287006]
-custom_minimum_size = Vector2(75, 75)
+custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
-texture_normal = ExtResource("7_e6ioy")
-texture_pressed = ExtResource("8_uwawc")
-texture_hover = ExtResource("8_uwawc")
+texture_normal = ExtResource("11_wt4pe")
+texture_pressed = ExtResource("12_25dgv")
+texture_hover = ExtResource("12_25dgv")
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="AWDButton" type="TextureButton" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/LeftButtons" unique_id=957350425]
-custom_minimum_size = Vector2(75, 75)
+custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
-texture_normal = ExtResource("9_hubm6")
-texture_pressed = ExtResource("10_xppwi")
-texture_hover = ExtResource("10_xppwi")
+texture_normal = ExtResource("13_tcwns")
+texture_pressed = ExtResource("14_aguol")
+texture_hover = ExtResource("14_aguol")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -232,37 +264,154 @@ stretch_mode = 5
 
 [node name="RpmNeedle" type="TextureRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel" unique_id=1861814419]
 custom_minimum_size = Vector2(10, 50)
-layout_mode = 0
-offset_left = 100.0
-offset_top = 30.0
-offset_right = 110.0
-offset_bottom = 119.44444
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.21000001
+anchor_top = 0.5
+anchor_right = 0.21000001
+anchor_bottom = 0.5
+offset_left = -4.790001
+offset_top = -74.0
+offset_right = 5.209999
+offset_bottom = 15.444443
 texture = ExtResource("13_ecxj2")
 expand_mode = 5
 stretch_mode = 5
 
+[node name="PivotMarker" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/RpmNeedle" unique_id=1623507055]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.92
+anchor_right = 0.5
+anchor_bottom = 0.92
+offset_left = -7.0
+offset_top = -14.288887
+offset_right = 5.0
+offset_bottom = -2.288887
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.15, 1, 0.25, 0.85)
+
+[node name="HorizontalLine" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/RpmNeedle/PivotMarker" unique_id=1093614159]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 5.0
+offset_right = 16.0
+offset_bottom = 7.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.1, 1)
+
+[node name="VerticalLine" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/RpmNeedle/PivotMarker" unique_id=95828326]
+layout_mode = 0
+offset_left = 5.0
+offset_top = -4.0
+offset_right = 7.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.1, 1)
+
 [node name="SpeedNeedle" type="TextureRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel" unique_id=583184570]
 custom_minimum_size = Vector2(10, 50)
-layout_mode = 0
-offset_left = 389.5
-offset_top = 30.0
-offset_right = 399.5
-offset_bottom = 119.44444
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.791
+anchor_top = 0.5
+anchor_right = 0.791
+anchor_bottom = 0.5
+offset_left = -5.209015
+offset_top = -74.0
+offset_right = 4.790985
+offset_bottom = 15.444443
 scale = Vector2(1.0061879, 0.9960258)
 texture = ExtResource("13_ecxj2")
 expand_mode = 5
 stretch_mode = 5
 
+[node name="PivotMarker" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/SpeedNeedle" unique_id=1055432600]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.92
+anchor_right = 0.5
+anchor_bottom = 0.92
+offset_left = -6.4907985
+offset_top = -14.017578
+offset_right = 5.509201
+offset_bottom = -2.0175781
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.15, 1, 0.25, 0.85)
+
+[node name="HorizontalLine" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/SpeedNeedle/PivotMarker" unique_id=12037298]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 5.0
+offset_right = 16.0
+offset_bottom = 7.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.1, 1)
+
+[node name="VerticalLine" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/SpeedNeedle/PivotMarker" unique_id=624285413]
+layout_mode = 0
+offset_left = 5.0
+offset_top = -4.0
+offset_right = 7.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.1, 1)
+
 [node name="FuelNeedle" type="TextureRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel" unique_id=819476515]
 custom_minimum_size = Vector2(5, 50)
-layout_mode = 0
-offset_left = 245.5
-offset_top = 10.865
-offset_right = 253.0
-offset_bottom = 77.94834
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.36100003
+anchor_right = 0.5
+anchor_bottom = 0.36100003
+offset_left = -4.0
+offset_top = -64.22301
+offset_right = 3.5
+offset_bottom = 2.8603363
 texture = ExtResource("13_ecxj2")
 expand_mode = 5
 stretch_mode = 5
+
+[node name="PivotMarker" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/FuelNeedle" unique_id=1105593605]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.92
+anchor_right = 0.5
+anchor_bottom = 0.92
+offset_left = -6.25
+offset_top = -4.5816727
+offset_right = 5.75
+offset_bottom = 7.418331
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.15, 1, 0.25, 0.85)
+
+[node name="HorizontalLine" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/FuelNeedle/PivotMarker" unique_id=1039076165]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 5.0
+offset_right = 16.0
+offset_bottom = 7.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.1, 1)
+
+[node name="VerticalLine" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel/FuelNeedle/PivotMarker" unique_id=1058730975]
+layout_mode = 0
+offset_left = 5.0
+offset_top = -4.0
+offset_right = 7.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.1, 1)
 
 [node name="RpmStartMarker" type="ColorRect" parent="CanvasLayer/RootUI/BottomHUD/CenteredHUD/ControlPanel" unique_id=950859505]
 custom_minimum_size = Vector2(10, 10)
@@ -333,7 +482,7 @@ offset_bottom = 192.0
 theme_override_colors/font_color = Color(0.8509804, 0.8509804, 0.8509804, 1)
 theme_override_fonts/font = ExtResource("6_e6ioy")
 theme_override_font_sizes/font_size = 20
-text = "0.0 т"
+text = "0 т"
 horizontal_alignment = 1
 vertical_alignment = 1
 
